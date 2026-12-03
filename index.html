@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>STIGMA ｜ プロトタイプ1号</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">✦</span><div><strong>STIGMA</strong><small>プロトタイプ1号</small></div></div>
+    <button class="quiet" id="open-debug" type="button">開発ツール</button>
+  </header>
+  <main>
+    <section id="play" aria-label="箱庭">
+      <div class="status">
+        <div><span class="muted" id="phase">朝</span><strong id="clock">08:00</strong></div>
+        <progress id="day-progress" aria-label="一日の経過" value="0" max="9"></progress>
+        <span id="where">自宅</span>
+      </div>
+      <div class="map">
+        <canvas id="map" width="960" height="540" aria-label="街の見下ろしマップ"></canvas>
+        <div id="prompt" class="map-prompt" aria-live="polite"></div>
+      </div>
+      <div class="controls"><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> 移動</span><span><kbd>E</kbd> 調べる</span><span>マウスで選択</span></div>
+    </section>
+    <section id="results" hidden aria-label="今日の結果"></section>
+  </main>
+  <dialog id="event"><div id="event-body"></div></dialog>
+  <dialog id="debug" class="wide">
+    <div class="dialog-head"><h2>開発ツール</h2><button id="close-debug" class="quiet">閉じる</button></div>
+    <div class="debug-actions">
+      <button id="save-log">プレイログを保存</button>
+      <label class="file-button">ログを読み込む<input id="load-log" type="file" accept=".json,application/json"></label>
+      <button id="use-current" class="quiet">今回のログを表示</button>
+    </div>
+    <div class="debug-actions">
+      <button id="apply-config">設定を適用・再計算</button>
+      <button id="reset-config" class="quiet">初期設定に戻す</button>
+      <button id="save-config" class="quiet">設定JSONを保存</button>
+      <label class="file-button">設定を読み込む<input id="load-config" type="file" accept=".json,application/json"></label>
+    </div>
+    <p id="debug-message" role="status"></p>
+    <div class="debug-grid">
+      <label>調整設定 <span class="muted">JSON</span><textarea id="config-edit" rows="18" spellcheck="false"></textarea></label>
+      <div><h3 id="debug-source">今回のログ</h3><div id="debug-data"></div></div>
+    </div>
+  </dialog>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
