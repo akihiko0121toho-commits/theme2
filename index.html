@@ -45,7 +45,14 @@ canvas { display:block; width:100%; height:auto; image-rendering:pixelated; }
 .map-prompt:has(button) { padding:0; }
 .map-action { display:flex; gap:9px; align-items:center; border:1px solid #e3d2ab; background:#26372e; }
 kbd { font:700 12px/1.2 Consolas,monospace; display:inline-block; padding:.18rem .35rem; border-radius:4px; background:#fbf6e8; color:#445147; border:1px solid #d7cbb0; white-space:nowrap; }
-.controls { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 20px; margin-top:13px; font-size:12px; color:#445147; }
+.intro {
+  position:absolute; top:12px; left:50%; transform:translateX(-50%); width:max-content;
+  max-width:calc(100% - 24px); padding:12px 16px; border:1px solid #e3d2ab;
+  border-radius:9px; background:#26372e; color:#fff6dc; text-align:center; pointer-events:none;
+}
+.intro h1 { margin:0 0 5px; font-size:clamp(16px,2.4vw,23px); }
+.intro p { margin:3px 0 0; font-size:12px; }
+#event button:focus { outline:3px solid #b15a24; outline-offset:3px; }
 dialog { width:min(550px,calc(100% - 30px)); max-height:85vh; border:1px solid #b5a486; border-radius:13px; background:var(--paper); color:var(--ink); padding:25px; box-shadow:0 16px 65px #18251d42; }
 dialog[open] { animation:appear .14s ease-out; }
 dialog::backdrop { background:#1e302cc0; }
@@ -150,9 +157,13 @@ th,td { padding:4px; border-bottom:1px solid var(--line); text-align:left; }
       </div>
       <div class="map">
         <canvas id="map" width="960" height="540" aria-label="街の見下ろしマップ"></canvas>
+        <aside id="intro" class="intro" aria-label="はじめの操作案内">
+          <h1>自由に過ごしてみよう</h1>
+          <p><strong>キーボード</strong>　<kbd>WASD</kbd> / <kbd>↑↓←→</kbd> で移動・選択、<kbd>E</kbd> で調べる・決定</p>
+          <p><strong>ゲームパッド</strong>　左スティック / 十字キーで移動・選択、下側のボタン（A / ×）で調べる・決定</p>
+        </aside>
         <div id="prompt" class="map-prompt" aria-live="polite"></div>
       </div>
-      <div class="controls"><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> 移動</span><span><kbd>E</kbd> 調べる・決定</span><span>会話中は移動キーで選択</span></div>
     </section>
     <section id="results" hidden aria-label="今日の結果"></section>
   </main>
@@ -1215,11 +1226,16 @@ const held = new Set();
 let pending = new Map();
 const keys = new Set();
 const eventDialog = el('event');
+const intro = el('intro');
 const canvas = el('map');
 const ctx = canvas.getContext('2d');
 const movement = { w:[0,-1], a:[-1,0], s:[0,1], d:[1,0], arrowup:[0,-1], arrowleft:[-1,0], arrowdown:[0,1], arrowright:[1,0] };
 const mode = { adopt:'提案に沿って変えた。', keep:'提案を聞いて、最初の選択を維持した。' };
 const streetPersonLabel = '街の人';
+const stickDeadZone = 0.35;
+let gamepadAvailable = typeof navigator.getGamepads === 'function';
+let padInput = { x:0, y:0, confirm:false };
+let padWalk = [0,0];
 
 function resetDay() {
   point = { ...world.start };
@@ -1234,6 +1250,7 @@ function resetDay() {
   trackingDiscoveries = new Map();
   pending = new Map();
   keys.clear();
+  padWalk = [0,0];
   day = newDay(point,settings.regionSize,Math.ceil(world.width/settings.regionSize)*Math.ceil(world.height/settings.regionSize),structuredClone(settings.movement));
   day.discoveryMinMs = settings.flow.discoveryMinMs;
   day.used = 0;
@@ -1301,13 +1318,13 @@ function updateHud() {
   if (!next) { prompt.textContent = label; return; }
   const button = document.createElement('button');
   button.className = 'map-action';
-  button.innerHTML = `<kbd>E</kbd> ${escapeHtml(label)}`;
+  button.innerHTML = `<kbd>E / A / ×</kbd> ${escapeHtml(label)}`;
   button.addEventListener('click',interact);
   prompt.append(button);
 }
 
 function movePlayer(dt) {
-  let dx=0,dy=0;
+  let [dx,dy] = padWalk;
   for (const [name,[x,y]] of Object.entries(movement)) {
     if (keys.has(name)) { dx+=x; dy+=y; }
   }
@@ -1336,6 +1353,7 @@ function movePlayer(dt) {
 function tick(time) {
   const dt = Math.min((time-(frameTime ?? time))/1000,.035);
   frameTime = time;
+  pollGamepad(dt);
   if (!ended && !active && !el('debug').open) {
     day.walkMs+=dt*1000;
     if (movePlayer(dt)) updateHud();
@@ -1354,6 +1372,7 @@ function closeEvent() {
   active = null;
   eventDialog.close();
   keys.clear();
+  padWalk = [0,0];
   updateHud();
 }
 
@@ -1668,32 +1687,74 @@ function selectEventButton(dx,dy) {
   options[next].focus({preventScroll:true});
 }
 
+function handleDirection(dx,dy) {
+  if (el('debug').open || ended) return false;
+  if (active) {
+    selectEventButton(dx,dy);
+    return false;
+  }
+  intro.hidden = true;
+  return true;
+}
+
+function confirmSelection() {
+  if (el('debug').open) return;
+  if (ended) el('replay').click();
+  else if (active) selectEventButton(0,0);
+  else interact();
+}
+
+function pollGamepad(dt) {
+  if (!gamepadAvailable) return;
+  let pad;
+  try {
+    pad = Array.from(navigator.getGamepads()).find(device => device?.connected && device.mapping === 'standard');
+  } catch {
+    gamepadAvailable = false;
+  }
+  const pressed = index => Number(Boolean(pad?.buttons[index]?.pressed));
+  const stick = index => Math.abs(pad?.axes[index]) >= stickDeadZone ? Math.sign(pad.axes[index]) : 0;
+  const dpadX = pressed(15) - pressed(14);
+  const dpadY = pressed(13) - pressed(12);
+  const usingDpad = dpadX || dpadY;
+  const next = {
+    x:usingDpad ? dpadX : stick(0),
+    y:usingDpad ? dpadY : stick(1),
+    confirm:Boolean(pressed(0)),
+  };
+  const previous = padInput;
+  padInput = next;
+  if (document.hidden || !document.hasFocus() || el('debug').open) {
+    padWalk = [0,0];
+    return;
+  }
+  if (next.x !== previous.x || next.y !== previous.y) {
+    const canWalk = (next.x || next.y) && handleDirection(next.x,next.y);
+    padWalk = canWalk ? [next.x,next.y] : [0,0];
+  }
+  if (ended && next.y) window.scrollBy(0, next.y * 600 * dt);
+  if (next.confirm && !previous.confirm) confirmSelection();
+}
+
 window.addEventListener('keydown',event=>{
   const name=event.key.toLowerCase();
   if (el('debug').open || event.ctrlKey || event.metaKey || event.altKey) return;
   const vector=movement[name];
   if (!vector && name!=='e') return;
-  if (ended) {
-    if (name==='e' && !event.repeat && !held.has(name)) {
-      event.preventDefault();
-      held.add(name);
-      el('replay').click();
-    }
-    return;
-  }
+  if (ended && vector) return;
   event.preventDefault();
   if (event.repeat || held.has(name)) return;
   held.add(name);
-  if (active) { selectEventButton(...(vector ?? [0,0])); return; }
-  if (name==='e') interact();
-  else keys.add(name);
+  if (vector) {
+    if (handleDirection(...vector)) keys.add(name);
+  } else confirmSelection();
 });
 window.addEventListener('keyup',event=>{
   const name=event.key.toLowerCase();
   held.delete(name);
   keys.delete(name);
 });
-window.addEventListener('blur',()=>{ keys.clear(); held.clear(); });
+window.addEventListener('blur',()=>{ keys.clear(); held.clear(); padWalk = [0,0]; });
 eventDialog.addEventListener('pointerover',event=>{
   event.target.closest('button:not(:disabled)')?.focus({preventScroll:true});
 });
