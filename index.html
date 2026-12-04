@@ -3,12 +3,142 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>STIGMA ｜ プロトタイプ1号</title>
-  <link rel="stylesheet" href="./src/style.css">
+  <title>STIGMA ｜ 試遊版</title>
+  <style>
+:root {
+  color-scheme: light;
+  --ink:#26352e; --faint:#56645a; --paper:#fbf6e8; --line:#ded4bc; --green:#2e5847; --accent:#b78355;
+  font-family:"Yu Gothic","Hiragino Kaku Gothic ProN",Meiryo,system-ui,sans-serif;
+  background:#f0ead9; color:var(--ink);
+}
+* { box-sizing:border-box; }
+body { margin:0; min-width:320px; background:radial-gradient(ellipse at 50% 0%,#faf5e7,transparent 70%); }
+button,textarea { font:inherit; }
+button,.file-button {
+  border:1px solid var(--green); border-radius:7px; background:var(--green); color:#fff9e9;
+  font-weight:700; cursor:pointer; padding:.61rem .9rem; line-height:1.35;
+}
+button:hover,.file-button:hover { filter:brightness(1.13); }
+button:focus-visible,.file-button:focus-within,textarea:focus-visible,summary:focus-visible { outline:3px solid #b15a24; outline-offset:3px; }
+button.quiet,.file-button { color:var(--ink); background:#fff9eb; border-color:#cdbfa3; }
+button:disabled { cursor:default; opacity:.65; }
+[hidden] { display:none !important; }
+.masthead,main { width:min(964px,calc(100% - 44px)); margin-inline:auto; }
+.masthead { display:flex; align-items:center; justify-content:space-between; padding:23px 0 16px; gap:15px; }
+.brand { display:flex; align-items:center; gap:12px; }
+.brand-icon { display:grid; place-items:center; width:41px; height:41px; background:#344e42; border-radius:9px; color:#f8e4ae; font-size:23px; }
+.brand strong { font:700 27px/1.03 Georgia,serif; letter-spacing:.15em; display:block; }
+.brand small { font-size:11px; color:var(--faint); display:block; margin-top:4px; }
+main { padding-bottom:32px; }
+.status { display:flex; align-items:center; gap:16px; border:1px solid var(--line); border-bottom:0; border-radius:11px 11px 0 0; background:#fbf5e5; min-height:47px; padding:8px 15px; }
+.status div { display:flex; align-items:center; gap:12px; min-width:109px; }
+.status strong { font:700 19px Georgia,serif; font-variant-numeric:tabular-nums; }
+.status span { font-size:13px; font-weight:700; }
+.status > span { min-width:7.5em; text-align:right; }
+progress { accent-color:#67866b; width:100%; min-width:0; height:11px; }
+.map { position:relative; border:1px solid #a99d82; border-radius:0 0 11px 11px; overflow:hidden; background:#9caf77; }
+canvas { display:block; width:100%; height:auto; image-rendering:pixelated; }
+.map-prompt {
+  position:absolute; bottom:12px; left:50%; transform:translateX(-50%); text-align:center; width:max-content; max-width:95%;
+  background:#26372e; color:#fff6dc; padding:6px 12px; border-radius:7px; font-weight:700; font-size:13px;
+}
+.map-prompt:has(button) { padding:0; }
+.map-action { display:flex; gap:9px; align-items:center; border:1px solid #e3d2ab; background:#26372e; }
+kbd { font:700 12px/1.2 Consolas,monospace; display:inline-block; padding:.18rem .35rem; border-radius:4px; background:#fbf6e8; color:#445147; border:1px solid #d7cbb0; white-space:nowrap; }
+.controls { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 20px; margin-top:13px; font-size:12px; color:#445147; }
+dialog { width:min(550px,calc(100% - 30px)); max-height:85vh; border:1px solid #b5a486; border-radius:13px; background:var(--paper); color:var(--ink); padding:25px; box-shadow:0 16px 65px #18251d42; }
+dialog[open] { animation:appear .14s ease-out; }
+dialog::backdrop { background:#1e302cc0; }
+@keyframes appear { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+h1,h2,h3,p { margin-top:0; }
+h2 { font-size:21px; margin-bottom:.55em; }
+h3 { font-size:15px; margin-bottom:6px; }
+p,li { font-size:14px; line-height:1.65; }
+.event-actions,.debug-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.event-actions { margin-top:13px; }
+.event-note { margin:.65em 0 0; background:#ece7d0; border-radius:7px; padding:8px 11px; }
+.goods { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.good { display:grid; gap:4px; justify-items:center; text-align:center; background:#fffaf0; border-color:#cfc3a9; color:var(--ink); font-size:13px; padding:9px 5px; }
+.good[aria-pressed="true"] { border:2px solid var(--green); padding:8px 4px; background:#e8eedf; }
+.good small { color:var(--faint); }
+.product-mark { display:block; width:27px; height:23px; background:#ae785a; border:2px solid #0003; border-radius:3px; }
+.product-book { border-radius:2px 5px 5px 2px; border-left:5px solid #0004; }
+.product-clothes { clip-path:polygon(0 24%,24% 0,39% 0,47% 13%,53% 13%,61% 0,76% 0,100% 24%,91% 53%,77% 45%,77% 100%,23% 100%,23% 45%,9% 53%); border:0; }
+.product-cafe { border-radius:5px 5px 10px 10px; }
+.swatch-1 { background:#58768d; }
+.swatch-2 { background:#638568; }
+.leaves { display:flex; gap:12px; justify-content:center; padding:13px 0; background:#e3e5c9; border-radius:8px; }
+.leaves button { font-size:25px; width:61px; min-height:54px; background:#e3d2a7; border-color:#c5b489; color:#835838; }
+.leaves button:nth-child(2) { transform:rotate(8deg); color:#a46c3f; }
+.leaves button:nth-child(3) { transform:rotate(-7deg); color:#637a43; }
+.muted { color:var(--faint); }
+.result-hero { background:#304d40; color:#fff5dc; border-radius:12px; padding:25px 30px; }
+.result-hero h1 { margin-bottom:1px; font-size:clamp(26px,4vw,40px); }
+.result-hero .muted { color:#dde4d1; }
+.result-hero button { background:#f3e1b5; color:#26352e; border-color:#f3e1b5; }
+.kicker,.hero-code { letter-spacing:.08em; color:#f0d5a1; }
+.kicker { margin-bottom:3px; }
+.hero-code { margin-bottom:7px; }
+.result-grid { display:grid; grid-template-columns:1.15fr 1fr; gap:14px; margin-top:14px; }
+.result-side { display:grid; gap:14px; align-content:start; }
+.sheet { background:#fbf6e8; border:1px solid var(--line); border-radius:10px; padding:20px; }
+.axis { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; }
+.axis p { margin-bottom:7px; }
+.axis ul { margin:.3em 0 0; padding-left:20px; }
+.bars { margin:7px 0; }
+.bars div { display:grid; grid-template-columns:7em 1fr 3em; align-items:center; gap:7px; font-size:12px; }
+.bars b { text-align:right; }
+.journal,.matches { list-style:none; margin:0; padding:0; }
+.journal li,.matches li { display:grid; grid-template-columns:3.7em 1fr; gap:6px; padding:6px 0; border-bottom:1px solid #e8dfcb; }
+.journal time { font-variant-numeric:tabular-nums; color:#726342; }
+.matches li { grid-template-columns:1fr auto; }
+.matches small { grid-column:1/-1; }
+.wide { width:min(960px,calc(100% - 24px)); }
+.dialog-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.dialog-head h2 { margin:0; }
+.debug-actions { margin-bottom:8px; }
+.debug-actions button,.file-button { font-size:12px; }
+.file-button input { position:absolute; width:1px; height:1px; opacity:0; }
+.debug-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:15px; align-items:start; }
+textarea { width:100%; margin-top:7px; border:1px solid #c3b597; border-radius:5px; background:#fffaf0; color:#304239; font:12px/1.4 Consolas,monospace; padding:8px; }
+details { margin-bottom:6px; padding:7px 9px; border:1px solid var(--line); border-radius:6px; }
+summary { cursor:pointer; font-weight:700; font-size:13px; }
+pre { max-height:270px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font-size:11px; }
+table { width:100%; margin-top:7px; border-collapse:collapse; font-size:12px; }
+th,td { padding:4px; border-bottom:1px solid var(--line); text-align:left; }
+@media (max-width:660px) {
+  .masthead,main { width:calc(100% - 18px); }
+  .masthead { padding:12px 0; }
+  .status { gap:6px; padding-inline:8px; }
+  .status div { gap:5px; min-width:85px; }
+  .status > span { min-width:4em; }
+  .map-prompt { bottom:4px; padding:2px 5px; }
+  .map-action { padding:3px 6px; }
+  .result-grid,.debug-grid { grid-template-columns:1fr; }
+}
+@media (prefers-reduced-motion:reduce) { dialog[open] { animation:none; } }
+
+.scene-progress { margin:0 0 .35rem; color:var(--faint); font-size:12px; font-weight:700; }
+#event button:focus { outline:3px solid #b15a24; outline-offset:3px; }
+
+.journey { margin-top:14px; }
+#journey-map { display:block; width:100%; height:auto; border:1px solid #ddccad; border-radius:.65rem; }
+.route-legend { display:flex; flex-wrap:wrap; gap:.4rem 1rem; list-style:none; padding:0; margin:.7rem 0; font-size:.85rem; }
+.route-legend li { display:flex; align-items:center; gap:.35rem; }
+.route-key { width:1.4rem; border-top:3px solid var(--route-color); }
+.route-key-1 { border-top-style:dashed; }
+.route-key-2 { border-top-style:dotted; }
+.journey-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:.45rem; margin:.75rem 0; }
+.journey-stats div { background:#f6eee0; padding:.6rem .75rem; border-radius:.5rem; }
+.journey-stats dt { font-size:.78rem; }
+.journey-stats dd { margin:0; font-weight:700; }
+.journey-stats small { font-weight:400; }
+.journey details { overflow:auto; }
+</style>
 </head>
 <body>
   <header class="masthead">
-    <div class="brand"><span class="brand-icon" aria-hidden="true">✦</span><div><strong>STIGMA</strong><small>プロトタイプ1号</small></div></div>
+    <div class="brand"><span class="brand-icon" aria-hidden="true">✦</span><div><strong>STIGMA</strong><small>試遊版</small></div></div>
     <button class="quiet" id="open-debug" type="button">開発ツール</button>
   </header>
   <main>
@@ -22,11 +152,11 @@
         <canvas id="map" width="960" height="540" aria-label="街の見下ろしマップ"></canvas>
         <div id="prompt" class="map-prompt" aria-live="polite"></div>
       </div>
-      <div class="controls"><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> 移動</span><span><kbd>E</kbd> 調べる</span><span>マウスで選択</span></div>
+      <div class="controls"><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> 移動</span><span><kbd>E</kbd> 調べる・決定</span><span>会話中は移動キーで選択</span></div>
     </section>
     <section id="results" hidden aria-label="今日の結果"></section>
   </main>
-  <dialog id="event"><div id="event-body"></div></dialog>
+  <dialog id="event" aria-labelledby="event-title"><div id="event-body"></div></dialog>
   <dialog id="debug" class="wide">
     <div class="dialog-head"><h2>開発ツール</h2><button id="close-debug" class="quiet">閉じる</button></div>
     <div class="debug-actions">
@@ -46,6 +176,1538 @@
       <div><h3 id="debug-source">今回のログ</h3><div id="debug-data"></div></div>
     </div>
   </dialog>
-  <script type="module" src="./src/main.js"></script>
+  <script type="module">
+// config.js
+const config = {
+  speed: 280,
+  regionSize: 150,
+  reach: 68,
+  movement: { sampleDistance:12, sampleMs:200, maxSamples:2048 },
+  flow: {
+    optionalReach: 42, npcReach:42, discoveryMinMs:350, redisplayDiscoveries:false, maxRallies:3, fadeMs: 350, axisGap: 0.12, repeatPenalty: 5, similarPenalty: 2, rainChance: 0.4,
+    phases: [
+      { name:'朝', clock:'08:00', routeColor:'#17609a', tint:{color:'#bfd6f6',opacity:0.20,brightness:1.01,saturation:0.88}, stimulus:1 },
+      { name:'昼', clock:'12:00', routeColor:'#246746', tint:{color:'#fff2c2',opacity:0.08,brightness:1.07,saturation:1.08}, stimulus:2 },
+      { name:'夕方', clock:'17:00', routeColor:'#b14a1e', tint:{color:'#d3816a',opacity:0.28,brightness:0.94,saturation:1.04}, stimulus:3 },
+    ],
+  },
+  analysis: {
+    optionalContributionCap:0.5, prior: 0.5, componentPriors: {}, temperature: 1, minimumOpportunities: 2, fitPower: 1,
+    // A zero weight keeps the measurement visible without using it as evidence.
+    connections: {
+      M02: { enabled: true, targets: { E1: 0.35 } },
+      M14: { enabled: true, targets: { E2: 0.65 } },
+      m01: { enabled: true, targets: { A1: 1 } },
+      m04: { enabled: true, targets: { A3: 1 } },
+      m08: { enabled: true, targets: { N1: 1 } },
+      m11: { enabled: true, targets: { N2: 0.9, N3: 1 } },
+      m15: { enabled: true, targets: { S1: 1 } },
+      m16: { enabled: true, targets: { S2: 1 } },
+      m23: { enabled: true, targets: { E1: 0.8 } },
+      m24: { enabled: true, targets: { E2: 0.8 } },
+      x01: { enabled: true, targets: { E1: 0.45 } },
+      x03: { enabled: true, targets: { E1: 0.25 } },
+      m39: { enabled: true, targets: { A2: 0.9 } },
+    },
+  },
+  animals: { 'A1-N3-S2-E2': 'ライオン', 'A2-N2-S1-E1': 'キツネ', 'A3-N1-S2-E1': 'カワウソ', 'A1-N2-S1-E2': 'フクロウ' },
+  compatibilityProfiles: [
+    { code: 'A1-N2-S1-E2', profile: [0.72,0.18,0.10, 0.15,0.70,0.15, 0.80,0.20, 0.20,0.80] },
+    { code: 'A2-N2-S1-E1', profile: [0.18,0.67,0.15, 0.18,0.67,0.15, 0.75,0.25, 0.80,0.20] },
+    { code: 'A3-N1-S2-E1', profile: [0.12,0.20,0.68, 0.72,0.18,0.10, 0.25,0.75, 0.78,0.22] },
+    { code: 'A1-N3-S2-E2', profile: [0.72,0.18,0.10, 0.12,0.18,0.70, 0.25,0.75, 0.23,0.77] },
+  ],
+};
+
+// data.js
+const world = { width: 960, height: 540, start: { x: 158, y: 350 } };
+
+const places = [
+  { id:'home', name:'自宅', icon:'家', x:156, y:354, lot:[65,302,185,165], building:[90,367,135,81], color:'#bf785a' },
+  { id:'book', name:'書店', icon:'本', x:157, y:174, lot:[65,69,185,139], building:[87,92,140,68], color:'#7b7397' },
+  { id:'cafe', name:'カフェ', icon:'茶', x:435, y:174, lot:[341,69,187,139], building:[364,92,140,68], color:'#c18751' },
+  { id:'clothes', name:'服屋', icon:'服', x:701, y:174, lot:[602,69,199,139], building:[629,92,144,68], color:'#63888e' },
+  { id:'plaza', name:'広場', icon:'広', x:437, y:357, lot:[340,302,195,165], color:'#a18d60' },
+  { id:'park', name:'公園', icon:'緑', x:713, y:357, lot:[600,302,212,165], color:'#648c63' },
+  { id:'alley', name:'路地の掲示板', icon:'？', x:875, y:259, lot:[825,220,105,86], hidden:true, color:'#63827c' },
+];
+
+const obstacles = [
+  ...places.filter(place => place.building).map(place => place.building),
+  [678,396,80,25], [412,399,53,35], [850,310,45,120],
+];
+
+const events = {
+  home: { trigger:'place', format:'choice', title:'玄関先のひと息', text:'窓から通りが見える。今日はどんなふうに始めよう。', category:'休息',
+    choices:[['窓を開けて空気を入れる','窓を開け、街の音を聞いた。'],['椅子に座って休む','玄関先で少し休んだ。']] },
+  book: { trigger:'place', format:'shop', title:'街角の書店', text:'小さな書棚に、今日手に取れる本が並んでいる。', category:'読書',
+    goods:[['小さな庭の図鑑','園芸','定番の薄い図鑑。庭の植物を紹介する。'],['夜空の地図','天文学','星を見つけるための案内書。'],['街の昔話','郷土史','聞き書きで集めた街の物語。']] },
+  cafe: { trigger:'place', format:'shop', title:'カフェで一休み', text:'カウンターにメニューがある。気になる品を見てみよう。', category:'飲食',
+    goods:[['トースト','食事','バターを添えた焼きたてのトースト。'],['ブレンドコーヒー','飲料','香ばしい中煎りのコーヒー。'],['レモンソーダ','飲料','柑橘の香りがする炭酸飲料。']] },
+  clothes: { trigger:'place', format:'shop', title:'服屋の試着台', text:'同じ形のシャツが三色並んでいる。', category:'買い物',
+    goods:[['赤いシャツ','赤','綿のシャツ。ゆったりした無地のデザイン。'],['青いシャツ','青','綿のシャツ。ゆったりした無地のデザイン。'],['緑のシャツ','緑','綿のシャツ。ゆったりした無地のデザイン。']] },
+  plaza: { trigger:'place', format:'choice', title:'広場で準備中', text:'掲示板の前で係の人が、飾りつけを手伝ってくれる人を探している。', category:'交流',
+    choices:[['一緒に飾りを並べる','広場の係の人と飾りを並べた。','m20'],['一人で掲示を見る','広場で掲示を見た。']] },
+  park: { trigger:'place', format:'direct', title:'ベンチのそばにて', text:'ベンチに落ち葉が三枚。気になる葉を選んで動かせる。', category:'散策' },
+  alley: { trigger:'place', format:'choice', title:'路地で見つけた地図', text:'掲示板に、見慣れた並木道と、まだ歩いたことのない小径の記録がある。', category:'調査',
+    choices:[['未知の小径の記録を読む','路地で小径の記録を読んだ。','m23'],['知っている並木道の記録を読む','路地で並木道の記録を読んだ。','m24']] },
+  common: { trigger:'place', format:'choice', repeat:true, title:'この場所で過ごす', text:'ここで少し時間を使える。', category:'休息',
+    choices:[['その場でしばらく休む','ここでしばらく休んだ。'],['周りの様子を眺める','辺りの様子を眺めた。',null,'観察']] },
+  rain: { trigger:'random', format:'rain', title:'通りに落ちる雨粒', text:'雨粒が石畳を打ちはじめた。続ける予定があれば、この場で決められる。', category:'天候' },
+  revisit: { trigger:'history', format:'choice', title:'さっきのことを思い出す', text:'以前の立ち寄りを思い出した。記録を見返しても、そのまま過ごしてもいい。', category:'回顧',
+    choices:[['さっきの記録を見返す','以前の出来事を振り返った。'],['今いる場所で過ごす','今いる場所でひと息ついた。']] },
+};
+
+// log.js
+function coordinates(point) {
+  return {x:Math.round(point.x*10)/10,y:Math.round(point.y*10)/10};
+}
+
+function regionOf(point,size) {
+  return [Math.floor(point.x/size),Math.floor(point.y/size)].join(',');
+}
+
+function newDay(start, regionSize, totalRegions, movementSettings) {
+  const initialRegion=regionOf(start,regionSize);
+  const day = {version:3,mapId:'sarakure',phase:0,used:0,walkMs:0,
+    spatial:{regionSize,totalRegions,regions:[initialRegion],byPhase:[]},
+    movementSettings,route:[],routeSequence:0,segment:0,trimmedSamples:0,phaseBounds:[],
+    distance:0,timeline:[],sessions:[],preferences:[],visits:[],selections:[],assessments:[]};
+  markPhaseBoundary(day,'start',start);
+  return day;
+}
+
+function record(day, kind, entry) {
+  const item = { sequence:day.timeline.length + 1, clock:day.used, gameTime:day.flow?.[day.phase]?.clock,
+    phase:day.phase, mapId:day.mapId, kind, ...entry };
+  day.timeline.push(item);
+  return item;
+}
+
+function recordVisit(day, place, point) {
+  day.visits.push(record(day,'visit',{place:place.id,label:place.name,...coordinates(point)}));
+}
+
+function markPhaseBoundary(day, edge, point) {
+  const sample=appendRoutePoint(day,point,edge);
+  day.phaseBounds.push(sample);
+  day.spatial.byPhase[day.phase] ??= {distance:0,regions:[sample.region]};
+}
+
+function appendRoutePoint(day, point, kind) {
+  const sample={...coordinates(point),phase:day.phase,mapId:day.mapId,segment:day.segment,
+    kind,ms:day.walkMs,index:++day.routeSequence,region:regionOf(point,day.spatial.regionSize)};
+  day.route.push(sample);
+  if (day.route.length>day.movementSettings.maxSamples) {
+    day.route.shift();
+    day.trimmedSamples++;
+  }
+  return sample;
+}
+
+function recordMovement(day, previous, current, { forced = false } = {}) {
+  if (forced) {
+    day.segment++;
+    appendRoutePoint(day,current,'forced');
+    return;
+  }
+  const moved=Math.hypot(current.x-previous.x,current.y-previous.y);
+  if (moved===0) return;
+  const {sampleDistance,sampleMs}=day.movementSettings;
+  const phase=day.spatial.byPhase[day.phase];
+  day.distance+=moved;
+  phase.distance+=moved;
+  const region=regionOf(current,day.spatial.regionSize);
+  if (!day.spatial.regions.includes(region)) day.spatial.regions.push(region);
+  if (!phase.regions.includes(region)) phase.regions.push(region);
+  const last=day.route.at(-1);
+  const separation=Math.hypot(current.x-last.x,current.y-last.y);
+  if (region!==last.region || separation>=sampleDistance || (separation>=0.5 && day.walkMs-last.ms>=sampleMs)) {
+    appendRoutePoint(day,current,'walk');
+  }
+}
+
+// observations.js
+
+function trackDiscovery(day, tracking, nearby, target, point, time) {
+  const now = new Map(nearby.map(discovery=>[discovery.id,discovery]));
+  const highlighted=target?.type==='discovery' ? target.id : null;
+  for (const [id,item] of tracking) {
+    if (item.shownAt!==null && highlighted!==id) {
+      item.displayMs+=time-item.shownAt;
+      item.shownAt=null;
+    }
+    if (!now.has(id)) finishDiscoveryApproach(day,tracking,id,point,time,'passed');
+  }
+  for (const discovery of nearby) {
+    let item=tracking.get(discovery.id);
+    if (!item) {
+      item={title:discovery.title,discoveryType:discovery.discoveryType,shownAt:null,displayMs:0};
+      tracking.set(discovery.id,item);
+      record(day,'approach',{target:discovery.id,type:'discovery',label:discovery.title,x:point.x,y:point.y});
+    }
+    if (highlighted===discovery.id && item.shownAt===null) {
+      item.shownAt=time;
+      record(day,'offer',{target:discovery.id,type:'discovery',label:discovery.title,x:point.x,y:point.y});
+    }
+  }
+}
+
+function finishDiscoveryApproach(day, tracking, id, point, time, outcome) {
+  const item=tracking.get(id);
+  if (!item) return;
+  const investigated=outcome==='investigated';
+  const displayMs=item.displayMs+(item.shownAt===null ? 0 : time-item.shownAt);
+  record(day,'discovery-opportunity',{target:id,type:'discovery',label:item.title,discoveryType:item.discoveryType,
+    x:point.x,y:point.y,displayMs:Math.round(displayMs),outcome,investigated,
+    recognized:investigated || displayMs>=day.discoveryMinMs});
+  tracking.delete(id);
+}
+
+function summarizeDay(day) {
+  const stops=day.timeline.filter(item=>item.kind==='stop' && item.type==='discovery');
+  const approached=day.timeline.filter(item=>item.kind==='approach' && item.type==='discovery');
+  const validApproaches=day.version>=3
+    ? day.timeline.filter(item=>item.kind==='discovery-opportunity' && item.recognized)
+    : day.timeline.filter(item=>item.kind==='offer' && item.type==='discovery');
+  const replies=day.timeline.filter(item=>item.action==='npc-reply' || item.action==='extend');
+  const contacts=day.timeline.filter(item=>item.action==='greet');
+  const main=day.sessions.filter(session=>session.type==='main');
+  const distinct=(items,key)=>[...new Map(items.map(item=>[item[key],item])).values()];
+  const opportunities=distinct([...validApproaches,...stops],'target').length;
+  const examined=distinct(stops,'target').length;
+  const elaborations=replies.filter(item=>item.extended).length;
+  const conversations=new Set(replies.map(item=>item.session)).size;
+  const regions=day.spatial.regions?.length ?? new Set(day.route.map(point=>
+    point.region ?? [Math.floor(point.x/day.spatial.regionSize),Math.floor(point.y/day.spatial.regionSize)].join(','))).size;
+  return {
+    distance:day.distance,regions,totalRegions:day.spatial.totalRegions,
+    locations:distinct(main, 'place').map(item=>item.place),
+    approached:distinct(day.version>=3 ? approached : validApproaches,'target').length,
+    examined,opportunities,investigationRate:opportunities ? examined/opportunities : null,
+    people:distinct(contacts,'target').length,contacts:contacts.length,
+    selfStarted:contacts.filter(item=>!item.origin || item.origin==='player').length,
+    npcStarted:contacts.filter(item=>item.origin==='npc').length,
+    rounds:replies.length,elaborations,endedReplies:replies.length-elaborations,
+    averageRounds:conversations ? replies.length/conversations : null,
+    elaborationRate:replies.length ? elaborations/replies.length : null,
+    phases:(day.flow ?? []).map((phase,index)=>({
+      name:phase.name,distance:day.spatial.byPhase?.[index]?.distance ?? null,
+      regions:day.spatial.byPhase?.[index]?.regions.length ?? null,
+      approached:distinct(approached.filter(item=>item.phase===index),'target').length,
+      examined:distinct(stops.filter(item=>item.phase===index),'target').length,
+      people:distinct(contacts.filter(item=>item.phase===index),'target').length,
+      rounds:replies.filter(item=>item.phase===index).length,
+    })),
+  };
+}
+
+// analysis.js
+
+const axes = [
+  { id:'A', title:'適応戦略', description:'状況の変化に対する関わり方', names:['目標主導型','切替適応型','環境反応型'] },
+  { id:'N', title:'神経反応スケール', description:'ゲーム内の環境刺激に対する行動', names:['高反応型','中間型','低反応型'] },
+  { id:'S', title:'社会行動スタイル', description:'自分の判断や他者の提案を参照する傾向', names:['自己同期型','社会同期型'] },
+  { id:'E', title:'エネルギー戦略', description:'未知の探索と、既知の活動の反復', names:['探索型','保存型'] },
+].map(axis => ({ ...axis, components:axis.names.map((name,index) => ({ id:axis.id + (index + 1), name })) }));
+
+const metrics = [
+  ['x01','発見の調査','simple'], ['x02','街の人物に話しかける','simple'], ['x03','未知の話題を掘り下げる','simple'],
+  ['M01','総移動距離','logged'], ['M02','探索範囲','simple'], ['M03','新規エリア探索','missing'],
+  ['M05','移動経路の複雑さ','missing'], ['M06','立ち寄り','simple'],
+  ['M12','活動の多様性','logged'], ['M13','活動の集中度','logged'], ['M14','活動の反復性','simple'],
+  ['M15','活動の切り替え頻度','logged'], ['M16','活動の継続性','logged'], ['M19','行動の順序','logged'],
+  ['m01','目標の維持','simple'], ['m04','目標の変更','simple'],
+  ['m08','弱い刺激への反応','simple'], ['m09','刺激への反応閾値','missing'], ['m11','刺激下での活動継続','simple'],
+  ['m15','自己判断の維持','simple'], ['m16','他者の提案の受容','simple'], ['m17','意見の参照','simple'],
+  ['m18','集団規範への対応','missing'], ['m20','共同活動への参加','simple'],
+  ['m23','未知の選択','simple'], ['m24','既知の選択','simple'], ['m26','リスクの受容','missing'], ['m27','確実性の優先','missing'],
+  ['m32','情報確認の深さ','simple'], ['m33','同一情報の再確認','simple'], ['m35','他者への相談','simple'],
+  ['m38','意思決定の中断','simple'], ['m39','意思決定の再開','simple'], ['m40','選択過程の順序','logged'],
+];
+
+function measure(day,stats) {
+  const measurements = Object.fromEntries(metrics.map(([id, label, status]) =>
+    [id, { id,label,status,opportunities:0,count:0,value:null,evidence:[], contexts:[] }]));
+  const put = (id, opportunities, count, value, evidence = [], contexts = []) => {
+    Object.assign(measurements[id], { opportunities,count,value:opportunities ? value : null,evidence,contexts });
+  };
+
+  const spatialEnabled = day.version>=3 ? day.distance>0 : day.route.length>1;
+  put('M01', spatialEnabled ? 1 : 0, day.route.filter(point=>point.kind==='walk' || point.kind==='move').length,Math.round(day.distance));
+  if (spatialEnabled) {
+    put('M02',1,stats.regions,stats.regions/stats.totalRegions,
+      [{id:'regions',text:'街の '+stats.regions+' 区画を歩いた。'}]);
+  }
+  const stops = day.timeline.filter(item => item.kind === 'stop');
+  put('M06', day.visits.length, stops.length, stops.length);
+  const activities = day.timeline.filter(item => item.kind === 'complete'
+    && (!item.type || item.type==='main'));
+  const activityCounts = new Map();
+  const repeats = [];
+  let switches = 0;
+  let streak = 0;
+  let longest = 0;
+  activities.forEach((activity, index) => {
+    const previous = activities[index - 1];
+    if (index && previous.category !== activity.category) switches++;
+    streak = previous?.event === activity.event && previous?.place === activity.place ? streak + 1 : 1;
+    longest = Math.max(longest,streak);
+    activityCounts.set(activity.category,(activityCounts.get(activity.category) ?? 0) + 1);
+    if (activities.slice(0,index).some(item => item.activity === activity.activity && item.place === activity.place)
+        && activity.trigger === 'place') repeats.push({ id:activity.sequence, text:`${activity.location}で同じ活動をもう一度選んだ。` });
+  });
+  const total = activities.length;
+  const repeatOpportunities = activities.slice(1).filter(item => item.trigger === 'place').length;
+  put('M12',total,activityCounts.size,activityCounts.size);
+  put('M13',total,total,total ? [...activityCounts.values()].reduce((sum,count) => sum + (count / total) ** 2,0) : 0);
+  put('M14',repeatOpportunities,repeats.length,repeatOpportunities ? repeats.length / repeatOpportunities : 0,repeats);
+  put('M15',Math.max(0,total - 1),switches,total > 1 ? switches / (total - 1) : 0);
+  put('M16',total,longest,longest);
+  put('M19',total,total,activities.map(item => item.sequence));
+
+  const samples = day.timeline.filter(item => item.measurements);
+  for (const [id] of metrics.filter(([id]) => id.startsWith('m') && id !== 'm40' && id !== 'm09')) {
+    const opportunities = samples.filter(item => Object.hasOwn(item.measurements,id));
+    const acts = opportunities.filter(item => item.measurements[id] > 0);
+    const value = opportunities.length ? opportunities.reduce((sum,item) => sum + item.measurements[id],0) / opportunities.length : 0;
+    put(id,opportunities.length,acts.length,value,
+      acts.map(item => ({ id:item.sequence,text:item.evidence ?? item.label })),opportunities.map(item => item.sequence));
+  }
+  const discovered=day.timeline.filter(item=>item.kind==='stop' && item.type==='discovery');
+  const valid=day.version>=3 ? day.timeline.filter(item=>item.kind==='discovery-opportunity' && item.recognized)
+    : day.timeline.filter(item=>item.kind==='offer' && item.type==='discovery');
+  const replies=day.timeline.filter(item=>item.action==='extend' || (item.action==='npc-reply' && item.curious));
+  const optional = [
+    {id:'x01', offers:[...valid,...discovered],choices:discovered,key:'target'},
+    {id:'x02', offers:day.timeline.filter(item=>item.kind==='offer' && item.type==='npc'),
+      choices:day.timeline.filter(item=>item.action==='greet'),key:'target'},
+    {id:'x03', offers:replies,choices:replies.filter(item=>item.extended),key:'topic'},
+  ];
+  for (const {id,offers,choices,key} of optional) {
+    const possible=new Map(offers.map(item=>[item[key] ?? item.target,item]));
+    const actual=new Map(choices.map(item=>[item[key] ?? item.target,item]));
+    const facts=[...actual.values()].map(item=>({id:item.sequence,text:item.reply ?? item.label}));
+    put(id,possible.size,actual.size,possible.size ? actual.size/possible.size : 0,facts,
+      [...possible].map(([topic,item])=>actual.get(topic)?.sequence ?? item.sequence));
+  }
+  const process = day.timeline.filter(item => item.kind === 'action');
+  put('m40',day.sessions.length,process.length,process.map(item => item.sequence));
+  return measurements;
+}
+
+function analyze(day, settings) {
+  const stats=summarizeDay(day);
+  const inputs=measure(day,stats);
+  const connections=settings.analysis.connections;
+  const optionalIds=['x01','x03'];
+  const optionalTotal=optionalIds.reduce((total,id)=>{
+    const rule=connections[id];
+    if (!rule?.enabled) return total;
+    return total+Object.values(rule.targets).reduce((sum,weight)=>sum+Math.abs(weight*(inputs[id].value ?? 0)),0);
+  },0);
+  const optionalScale=optionalTotal ? Math.min(1,(settings.analysis.optionalContributionCap ?? 0.5)/optionalTotal) : 1;
+  const axisResults = axes.map(axis => {
+    const contributions = [];
+    const counts = new Set();
+    const scores = axis.components.map(component => {
+      let score = settings.analysis.componentPriors?.[component.id] ?? settings.analysis.prior;
+      for (const [inputId, rule] of Object.entries(connections)) {
+        const input = inputs[inputId];
+        const weight = rule.targets[component.id];
+        if (!rule.enabled || typeof input?.value !== 'number' || !weight) continue;
+        let evidence = input.evidence;
+        let strength = input.value;
+        let contexts = input.contexts;
+        // A weak stimulus offers no evidence for the medium- or high-threshold components.
+        if (inputId === 'm11' && ['N2','N3'].includes(component.id)) {
+          const intensity = component.id === 'N3' ? 3 : 2;
+          const matching = day.timeline.filter(item => contexts.includes(item.sequence) && item.stimulus === intensity);
+          if (!matching.length) continue;
+          contexts = matching.map(item => item.sequence);
+          evidence = evidence.filter(item => contexts.includes(item.id));
+          strength = evidence.length / matching.length;
+        }
+        const contextKeys = contexts.length ? contexts : [inputId];
+        contextKeys.forEach(key => counts.add(key));
+        const delta = strength * weight * (optionalIds.includes(inputId) ? optionalScale : 1);
+        score += delta;
+        if (delta) contributions.push({ inputId,component:component.id,weight,delta,evidence });
+      }
+      return { ...component, score };
+    });
+    const max = Math.max(...scores.map(component => component.score));
+    const exponentials = scores.map(component => Math.exp((component.score - max) / settings.analysis.temperature));
+    const sum = exponentials.reduce((a,b) => a+b,0);
+    const components = scores.map((component,index) => ({ ...component, share:exponentials[index] / sum }));
+    const sorted = [...components].sort((a,b) => b.share - a.share);
+    const leader = sorted[0].share - sorted[1].share > 1e-8 ? sorted[0] : null;
+    return { ...axis, components, leader, observations:counts.size, contributions };
+  });
+  let combinations = [{ code:'',fit:1 }];
+  for (const axis of axisResults) {
+    combinations = combinations.flatMap(row => axis.components.map(component => ({
+      code:[row.code,component.id].filter(Boolean).join('-'),
+      fit:row.fit * component.share ** settings.analysis.fitPower,
+    })));
+  }
+  const totalFit = combinations.reduce((sum,row) => sum + row.fit,0);
+  combinations.forEach(row => { row.fit /= totalFit; });
+  combinations.sort((a,b) => b.fit - a.fit);
+  const top = combinations[0];
+  const tied = combinations.filter(row => Math.abs(row.fit - top.fit) < 1e-9);
+  const code = tied.length === 1 ? top.code : axisResults.map(axis => axis.leader?.id ?? `${axis.id}?`).join('-');
+  const animal = tied.length === 1 ? settings.animals[code] || null : null;
+  const observedAxes = axisResults.filter(axis => axis.leader);
+  // Reuse the existing fit ranking without assigning new animals to AA types.
+  const mapped = !animal && observedAxes.length ? combinations.filter(row => settings.animals[row.code]) : [];
+  const referenceAnimals = [...new Set(mapped
+    .filter(row => Math.abs(row.fit - mapped[0].fit) < 1e-9)
+    .map(row => settings.animals[row.code]))];
+  const compatibleTypes = observedAxes.length ? settings.compatibilityProfiles.map(({code,profile}) => {
+    let offset = 0;
+    let distance = 0;
+    for (const axis of axisResults) {
+      if (axis.leader) axis.components.forEach((component,index) => { distance += Math.abs(component.share - profile[offset + index]); });
+      offset += axis.components.length;
+    }
+    const components = code.split('-');
+    return { code, similarity:1 - distance / (2 * observedAxes.length),
+      matches:observedAxes.filter(axis => components.includes(axis.leader.id)).map(axis => axis.leader.name) };
+  }).sort((a,b) => b.similarity - a.similarity) : [];
+  return { inputs, stats, axes:axisResults, combinations, code, animal, referenceAnimals, tied:tied.length, compatibleTypes };
+}
+
+// world.js
+
+function canStand(x,y) {
+  const r = 11;
+  return x >= r && x <= world.width-r && y >= r && y <= world.height-r
+    && !obstacles.some(([left,top,w,h]) => x+r > left && x-r < left+w && y+r > top && y-r < top+h);
+}
+
+function findPlace(point) {
+  return places.find(({ lot:[x,y,w,h] }) => point.x >= x && point.x < x+w && point.y >= y && point.y < y+h);
+}
+
+function drawWorldTerrain(ctx) {
+  const box = (x,y,w,h,color) => { ctx.fillStyle=color; ctx.fillRect(x,y,w,h); };
+  const tree = (x,y) => {
+    box(x-10,y+8,29,12,'#55715040');
+    box(x-4,y+1,8,20,'#6c5d4a');
+    box(x-14,y-12,28,24,'#567755');
+    box(x-10,y-17,20,29,'#64875d');
+    box(x-8,y-15,14,17,'#799761');
+  };
+  box(0,0,960,540,'#98ab76');
+  for (let y=12;y<540;y+=19) {
+    for (let x=(y%3)*9;x<960;x+=31) {
+      const offset=(x*13+y*7)%22;
+      box(x+offset,y,3,2,'#849762');
+      if ((x+y)%4 === 0) box(x+offset+4,y+2,2,3,'#aabc84');
+    }
+  }
+  box(0,210,960,91,'#b7a886');
+  box(0,220,960,70,'#dbca9d');
+  box(250,0,81,540,'#b7a886');
+  box(260,0,60,540,'#d6c69b');
+  box(536,0,61,540,'#b7a886');
+  box(544,0,45,540,'#d6c69b');
+  box(0,232,960,46,'#d9c49b');
+  for (let x=8;x<956;x+=33) box(x,255,11,2,'#e6d6af');
+  for (const place of places) {
+    const [x,y,w,h] = place.lot;
+    if (place.hidden) continue;
+    box(x+3,y+6,w,h,'#65744b55');
+    box(x,y,w,h,place.id==='park'?'#a7b381':'#c8ba93');
+    for (let row=y+8;row<y+h;row+=18) box(x+4,row,w-8,1,'#f5e5b937');
+    if (place.building) {
+      const [bx,by,bw,bh] = place.building;
+      const doorTop = place.id==='home';
+      box(bx+7,by+6,bw,bh+4,'#4a49403f');
+      box(bx,by+23,bw,bh-23,'#e3cba4');
+      box(bx-5,by,bw+10,36,place.color);
+      box(bx-5,by+31,bw+10,5,'#30333735');
+      for (let col=bx+4;col<bx+bw;col+=10) box(col,by+4,2,24,'#fff8e225');
+      for (const wx of [bx+16,bx+bw-37]) {
+        box(wx,by+43,20,14,'#745d4d');
+        box(wx+2,by+45,16,10,'#f2d895');
+        box(wx+9,by+45,2,10,'#987c61');
+      }
+      box(place.x-9,doorTop?by:by+bh-18,18,18,'#624d43');
+      box(place.x-6,doorTop?by+1:by+bh-17,12,15,'#926f59');
+    }
+    ctx.font='bold 15px "Yu Gothic", sans-serif';
+    ctx.textAlign='center';
+    const labelY=place.building ? (place.id==='home'?431:119) : place.y-17;
+    const labelWidth=ctx.measureText(place.name).width+20;
+    box(place.x-labelWidth/2,labelY-15,labelWidth,22,'#343b32ee');
+    ctx.fillStyle='#fff3d4'; ctx.fillText(place.name,place.x,labelY);
+  }
+  for (const [x,y] of [[52,60],[220,50],[357,43],[495,47],[625,47],[788,45],[837,104],[884,151],[45,328],
+                       [42,442],[62,483],[218,488],[352,484],[509,500],[627,427],[782,419],[799,454],[914,404],[888,480]]) tree(x,y);
+  box(675,397,86,25,'#7f986959'); box(682,398,72,17,'#957351'); box(682,399,72,3,'#c29768');
+  box(412,399,53,34,'#97a195'); box(417,403,43,24,'#749c9d'); box(422,407,31,2,'#acc4ba');
+  box(869,240,18,17,'#735b48'); box(872,242,12,10,'#e4d3a7');
+  for (const [x,y] of [[67,236],[327,233],[531,281],[803,277],[587,324]]) {
+    box(x,y,3,16,'#5a614b'); box(x-3,y-2,9,6,'#ffe9a2');
+  }
+}
+
+let worldTerrain;
+let worldTone;
+
+function createWorldLayer() {
+  const canvas = document.createElement('canvas');
+  canvas.width = world.width;
+  canvas.height = world.height;
+  return canvas.getContext('2d');
+}
+
+function worldBackground(tint, previousTint, mix) {
+  if (!worldTerrain) {
+    const terrain = createWorldLayer();
+    drawWorldTerrain(terrain);
+    worldTerrain = terrain.canvas;
+    worldTone = { context:createWorldLayer(), filter:null };
+  }
+  const from = previousTint ?? tint;
+  const brightness = from.brightness + (tint.brightness-from.brightness)*mix;
+  const saturation = from.saturation + (tint.saturation-from.saturation)*mix;
+  const filter = 'brightness('+brightness+') saturate('+saturation+')';
+  if (worldTone.filter !== filter) {
+    const context = worldTone.context;
+    context.filter = filter;
+    context.drawImage(worldTerrain,0,0);
+    context.filter = 'none';
+    worldTone.filter = filter;
+  }
+  return worldTone.context.canvas;
+}
+
+function drawWorld(ctx, point, time, tint, nearby, people, previousTint, mix) {
+  ctx.drawImage(worldBackground(tint,previousTint,mix),0,0);
+  const box = (x,y,w,h,color) => { ctx.fillStyle=color; ctx.fillRect(x,y,w,h); };
+  if (previousTint && mix < 1) {
+    ctx.globalAlpha = previousTint.opacity * (1-mix);
+    box(0,0,960,540,previousTint.color);
+  }
+  ctx.globalAlpha = tint.opacity * mix;
+  box(0,0,960,540,tint.color);
+  ctx.globalAlpha = 1;
+  for (const person of people) {
+    const {x,y,color}=person;
+    box(x-8,y+7,16,4,'#52534c59');
+    box(x-6,y-14,12,10,'#403b37');
+    box(x-4,y-11,8,6,'#ead6b0');
+    box(x-7,y-4,14,12,color);
+    box(x-5,y+7,4,3,'#3f4b45');
+    box(x+1,y+7,4,3,'#3f4b45');
+  }
+  if (nearby) {
+    const offset=Math.round(Math.sin(time/200)*2);
+    box(nearby.x-4,nearby.y-5+offset,8,8,'#fff0a9');
+    box(nearby.x-2,nearby.y-3+offset,4,4,'#9e6a42');
+  }
+  if (!point) return;
+  const { x,y }=point;
+  box(x-10,y+5,20,6,'#4d544779');
+  box(x-7,y-16,14,12,'#38362f');
+  box(x-5,y-13,10,8,'#efd6ac');
+  box(x-8,y-6,16,12,'#f6e8b5');
+  box(x-8,y-6,4,12,'#c99c65');
+  box(x-5,y+6,4,5,'#3f4b45'); box(x+1,y+6,4,5,'#3f4b45');
+  box(x+4,y-3,6,6,'#a65e45');
+}
+
+// flow.js
+
+const beatsPerPhase = 3;
+
+const scenes = {
+  home: { activity:'玄関先で休む', newActivity:'アルバムを開く', newResult:'昔の街並みが写った一枚を見つけた。',
+    change:'風で窓辺の紙がめくれ、開けた窓から雨の匂いがする。', advice:'通りが見える窓辺の椅子を使おうと、家の前を通った隣人が声をかけた。', close:'通りの足音が遠ざかり、部屋が静かになった。' },
+  book: { activity:'手に取った本のことを考える', newActivity:'初めて見る分野の棚をのぞく', newResult:'この街の夜に現れる鳥を描いた挿絵を見つけた。',
+    change:'入口から風が通り、棚の値札が小さく鳴る。', advice:'店員が「さっきの本なら関連する別の棚もありますよ」と教えてくれた。', close:'店員が棚を整え始め、ページをめくる音が静かになった。' },
+  cafe: { activity:'カウンターの隣で休憩を続ける', newActivity:'初めて見る季節のメニューを調べる', newResult:'メニューの裏に、近所の果樹園を描いた小さな地図があった。',
+    change:'奥の棚を片づける音が、カウンターまで届いた。', advice:'店員が「奥の席なら、街路樹が見えますよ」とすすめてくれた。', close:'カウンターから食器を片づける音が聞こえ、いい香りが漂った。' },
+  clothes: { activity:'選んだ服のことを考える', newActivity:'初めて見る生地見本を手に取る', newResult:'細い金色の糸が混ざり、角度で光り方が変わる生地を見つけた。',
+    change:'ハンガーが揺れ、試着台の向こうで金具の音がする。', advice:'店員が「外の明かりでも生地を見比べられますよ」と提案した。', close:'店員が服を棚に戻し、試着台の布を伸ばした。' },
+  plaza: { activity:'飾りと掲示のそばに残る', newActivity:'初めて見る催しの札を読む', newResult:'夜に広場で小さな星を見る会があると分かった。',
+    change:'広場の旗がはためき、近くで何枚かの札が揺れた。', advice:'係の人が「向こう側からだと飾りの並びが見やすいですよ」と声をかけた。', close:'係の人が飾りの端を結び直し、広場の奥へ戻っていった。' },
+  park: { activity:'ベンチの周りで過ごす', newActivity:'初めて見る案内板を読む', newResult:'花壇の隅に咲く小さな花が、夕方に閉じると分かった。',
+    change:'木の上で枝が揺れ、ベンチの近くに葉が落ちた。', advice:'ベンチを通りかかった人が「池の側も気持ちいいですよ」と教えてくれた。', close:'木陰がベンチの向こうに伸び、葉が一枚だけ足元に残った。' },
+};
+
+const stepChoice = (label, reaction, measurements, outcome) => ({ label,reaction,measurements,outcome });
+
+function continuationEvents(place, phase, prior) {
+  const scene= scenes[place];
+  const observedPlan = prior?.outcome === 'stay' || prior?.outcome === 'adjust';
+  const name = places.find(item=>item.id===place).name;
+  const candidates = [
+    { id:`${place}-sound`, stages:[1,2], phases:[0,1,2], group:'stimulus', title:'近くの物音',
+      stimulus:phase.stimulus, text:phase.stimulus === 1 ? scene.change
+        : `${scene.change} 音が${phase.stimulus === 3 ? '何度も大きく' : 'しばらく'}響いた。`,
+      targets:phase.stimulus === 1 ? ['m08','m01','m04'] : ['m11','m01','m04'],
+      choices:[
+        stepChoice('音の方を見てから元の行動に戻る','辺りを見渡すと、音は次第に収まった。元の場所に戻って過ごした。',
+          { ...(phase.stimulus===1 ? { m08:1 } : { m11:1 }), ...(observedPlan ? {m01:1,m04:0}: {}) },'stay'),
+        stepChoice('そのまま今していることを続ける','その場で過ごしているうちに、周りは静かになった。',
+          { ...(phase.stimulus===1 ? { m08:0 } : { m11:1 }), ...(observedPlan ? {m01:1,m04:0}: {}) },'stay'),
+        stepChoice('今の活動を切り上げ、別の場所で休む','落ち着ける場所に移り、遠くなった音を聞いた。',
+          { ...(phase.stimulus===1 ? { m08:1 } : { m11:0 }), ...(observedPlan ? {m01:0,m04:1}: {}) },'switch'),
+      ] },
+    { id:`${place}-advice`, stages:[1,2], phases:[0,1,2], group:'social', title:'近くにいた人のひと言',
+      allowed:['stay','adjust','switch'], text:scene.advice, targets:['m15','m16'],
+      choices:[
+        stepChoice('提案を聞いて場所を変える','教えてもらった方へ移ると、さっきとは違う眺めが見えた。',{m15:0,m16:1},'adjust'),
+        stepChoice('今の場所で過ごすと伝える','相手はうなずき、こちらが過ごしていた場所を空けてくれた。',{m15:1,m16:0},'stay'),
+      ] },
+    { id:`${place}-discover`, stages:[1,2], phases:[0,1,2], group:'novelty', title:'目に入った別の楽しみ方',
+      text:`${scene.activity}のもいいが、ここでは${scene.newActivity}こともできる。`, targets:['m23','m24'],
+      choices:[
+        stepChoice(scene.newActivity,scene.newResult,{m23:1,m24:0},'switch'),
+        stepChoice(scene.activity,'さっき目に留めたものに、もう少し時間を使った。',{m23:0,m24:1},'stay'),
+      ] },
+    { id:`${place}-goal`, stages:[1,2], phases:[0,1,2], group:'plan', title:'手を止めたあとに',
+      allowed:['stay','adjust'], text:`${scene.close} ここでひと息つくことも、今していたことを続けることもできる。`,
+      targets:['m01','m04'],
+      choices:[
+        stepChoice(scene.activity,'手を止める前に気になっていたことを、続けて確かめた。',{m01:1,m04:0},'stay'),
+        stepChoice('いったん切り上げて眺めを変える','少し離れて眺めると、さっきまでいた場所の見え方が変わった。',{m01:0,m04:1},'switch'),
+      ] },
+    { id:`${place}-again`, stages:[2], phases:[1,2], group:'history', title:events.revisit.title,
+      trigger:'history', text:`${name}に来たときのことを思い出した。今の様子を見て、そこでの過ごし方を選び直せる。`,
+      needsVisit:true, targets:['m01','m04'], allowed:['stay','adjust'],
+      choices:[
+        stepChoice('さっきと同じ過ごし方を続ける','前に目を留めたものをもう一度確かめた。',{m01:1,m04:0},'stay'),
+        stepChoice('今日は別の過ごし方にする',scene.newResult,{m01:0,m04:1},'switch'),
+      ] },
+    { id:`${place}-fallback`, group:'fallback', fallback:true, title:`${name}でもうひと息`, text:scene.close, targets:[],
+      choices:[
+        stepChoice(scene.activity,'しばらくそこに留まり、周りの音に耳を傾けた。',{},'stay'),
+        stepChoice('周りを見渡す',scene.newResult,{},'switch'),
+      ] },
+  ];
+  if (place==='plaza' || place==='park') {
+    const stimulus = candidates[0];
+    candidates.splice(1,0,{
+      ...stimulus, id:place+'-rain', title:events.rain.title, trigger:'random', chanceKey:'rainChance',
+      text:events.rain.text, choices:[
+        {...stimulus.choices[0], label:'雨を確かめてから今の活動に戻る',reaction:'木陰から雨粒を見ていると、小降りになった。元の場所へ戻った。'},
+        {...stimulus.choices[1], label:'小雨の中で今の活動を続ける',reaction:'その場で過ごしているうちに、石畳の水たまりに空が映った。'},
+        {...stimulus.choices[2], label:'活動を切り上げて雨宿りする',reaction:'近くの屋根に入ると、服に落ちていた雨粒が少しずつ乾いていった。'},
+      ],
+    });
+  }
+  return candidates;
+}
+
+function chooseContinuation({ candidates, day, phaseIndex, place, step, prior, report, settings, random = Math.random }) {
+  const episode = day.sessions.filter(session=>session.type === 'main' && session.phase===phaseIndex);
+  const taken = new Set(day.sessions.map(session=>session.event));
+  const observed = new Set(episode.map(session=>session.group));
+  const hasPriorVisit = day.sessions.some(session=>session.type==='main' && session.phase<phaseIndex && session.place===place);
+  const { axisGap, repeatPenalty, similarPenalty } = settings.flow;
+  const options = candidates.filter(candidate => !candidate.fallback && candidate.stages.includes(step)
+    && candidate.phases.includes(phaseIndex) && (!candidate.allowed || candidate.allowed.includes(prior?.outcome))
+    && (!candidate.needsVisit || hasPriorVisit) && !episode.some(session=>session.event===candidate.id));
+  const availableOptions=options.filter(candidate=>!candidate.chanceKey || random()<settings.flow[candidate.chanceKey]);
+  const ranked = availableOptions.map(candidate=>{
+    const inputIds=candidate.targets.filter(id=>{
+      if (['m01','m04'].includes(id) && candidate.group==='stimulus'
+          && !['stay','adjust'].includes(prior?.outcome)) return false;
+      return settings.analysis.connections[id]?.enabled;
+    });
+    const relevant = report.axes.filter(axis=>inputIds.some(id=>axis.components.some(component=>
+      (id!=='m11' || component.id===`N${candidate.stimulus}`) && settings.analysis.connections[id].targets[component.id])));
+    const reasons = relevant.map(axis=>{
+      const [first,second]=axis.components.map(component=>component.share).sort((a,b)=>b-a);
+      const deficit=Math.max(0,settings.analysis.minimumOpportunities-axis.observations);
+      const closeFit=first-second<axisGap;
+      const unobservedInput=inputIds.some(id=>axis.components.some(component=>settings.analysis.connections[id].targets[component.id])
+        && (report.inputs[id]?.opportunities ?? 0)===0);
+      return { axis:axis.id,deficit,closeFit,unobservedInput };
+    });
+    const penalty=(taken.has(candidate.id) ? repeatPenalty : 0)+(observed.has(candidate.group) ? similarPenalty : 0);
+    const score=reasons.reduce((sum,reason)=>sum+reason.deficit+Number(reason.closeFit)+Number(reason.unobservedInput)*0.5,0)-penalty;
+    return { candidate, score, axes:relevant.map(axis=>axis.id), inputs:inputIds, reasons, penalty };
+  }).sort((a,b)=>b.score-a.score || Number(Boolean(b.candidate.chanceKey))-Number(Boolean(a.candidate.chanceKey)));
+  return { selected:ranked[0]?.candidate ?? candidates.find(candidate=>candidate.fallback),
+    ranked:ranked.map(row=>({ id:row.candidate.id,score:row.score,axes:row.axes,inputs:row.inputs,reasons:row.reasons,penalty:row.penalty })) };
+}
+
+const discoveries = [
+  { id:'seed', discoveryType:'植物', x:218,y:44,title:'木の根元', text:'木の根に、光が透ける赤い木の実が引っかかっていた。' },
+  { id:'coin', discoveryType:'落とし物', x:551,y:493,title:'道の端', text:'石のすき間に、穴の開いた古い硬貨が半分だけ埋まっていた。' },
+  { id:'mural', discoveryType:'地図', x:896,y:251,title:'路地の掲示板', text:'掲示板の裏に、小径と並木道を描いた色あせた地図を見つけた。',legacy:'alley' },
+  { id:'flower', discoveryType:'植物', x:857,y:127,title:'塀のそば', text:'藤色の小さな花が、日に照らされた塀の足元に咲いていた。' },
+];
+
+const streetPeople = [
+  { id:'mio',x:302,y:249,color:'#81709b',invitePhases:[],rallies:[
+    { opener:'このあたりを歩くと、昔の話を思い出すんです。', topic:'この街の昔の話を聞く', curious:true,
+      follow:'広場ができる前には、小さな市が立っていたそうです。', leave:'それでは、よい散歩を。' },
+    { topic:'市では何が売られていたんですか？', curious:true,
+      follow:'果物や染めた布です。祖母は布の端切れを集めていたんです。', leave:'聞いてくださって、ありがとうございます。' },
+    { topic:'その布は街のどこかで見られますか？', curious:true,
+      follow:'書店に古い写真があるそうです。わたしも今度見に行きます。それでは、また。', leave:'わたしも、そろそろ戻りますね。' },
+  ] },
+  { id:'ritsu',x:559,y:251,color:'#638587',invitePhases:[1],invite:'すみません、この街灯、隣のものと少し形が違いませんか？',rallies:[
+    { opener:'古い街灯を見ていたところです。形が一つだけ違うでしょう。', topic:'街灯の違いを一緒に見てみる', curious:true,
+      follow:'ほら、古い方にだけ小さな星の飾りがあるんです。', leave:'足を止めてくれて、どうも。' },
+    { topic:'あの星には何か由来があるんですか？', curious:true,
+      follow:'昔の修理屋が目印にしていたらしいです。ここに店があったんだとか。', leave:'じゃあ、もう少し一人で見ていきます。' },
+    { topic:'直した人の印が残るのは面白いですね', curious:false,
+      follow:'そう思います。夕方に灯りがつくところも見ておこうかな。それでは。', leave:'話せてよかったです。また。' },
+  ] },
+  { id:'aoi',x:761,y:265,color:'#ab775e',invitePhases:[],rallies:[
+    { opener:'公園の方から鳥の声が聞こえますね。', topic:'どんな鳥だったか聞く', curious:true,
+      follow:'灰色の小さな鳥でした。枝の間をすばやく飛んでいったんです。', leave:'それでは。また公園で見かけるかもしれませんね。' },
+    { topic:'いつも同じ木に来るんですか？', curious:true,
+      follow:'花壇の近くでよく見ます。あの辺りは虫が多そうですから。', leave:'わたしはもう少しここにいますね。' },
+    { topic:'次に見るときの目印を教えてもらう', curious:true,
+      follow:'尾を上下に振るのが目印です。次に見つけたら、ぜひ確かめてみてください。', leave:'では、気をつけて。' },
+  ] },
+];
+
+// journey.js
+
+function drawJourney(canvas,day,settings) {
+  if (!canvas) return;
+  canvas.width=world.width;
+  canvas.height=world.height;
+  const ctx=canvas.getContext('2d');
+  const phases=day.flow ?? settings.flow.phases;
+  drawWorld(ctx,null,0,phases[1].tint,null,[],null,1);
+  ctx.fillStyle='#fff9ec24';
+  ctx.fillRect(0,0,world.width,world.height);
+  ctx.lineCap='round';
+  ctx.lineJoin='round';
+  for (const [phase,style] of phases.entries()) {
+    ctx.beginPath();
+    let last;
+    for (const point of day.route) {
+      if (point.phase!==phase) continue;
+      const contiguous=last && point.mapId===last.mapId && point.segment===last.segment
+        && point.index===last.index+1 && point.kind!=='forced';
+      if (contiguous) ctx.lineTo(point.x,point.y);
+      else ctx.moveTo(point.x,point.y);
+      last=point;
+    }
+    ctx.setLineDash([]);
+    ctx.strokeStyle='#fffaf0';
+    ctx.lineWidth=8-phase;
+    ctx.stroke();
+    ctx.setLineDash([[],[11,5],[4,6]][phase]);
+    ctx.strokeStyle=style.routeColor;
+    ctx.lineWidth=5-phase*0.5;
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  const first=day.phaseBounds?.[0] ?? day.route[0];
+  const last=day.route.at(-1);
+  const markers=[
+    ...day.timeline.filter(item=>item.kind==='main-location').map(item=>({...item,size:13,icon:'施',color:'#61462c'})),
+    ...day.timeline.filter(item=>item.kind==='stop' && item.type==='discovery').map(item=>({...item,size:12,icon:'発',color:'#315f36'})),
+    ...day.timeline.filter(item=>item.action==='greet').map(item=>({...item,size:12,icon:'話',color:'#664c7a'})),
+    ...(first ? [{...first,size:16,icon:'始',color:'#1a3f58'}] : []),
+    ...(last ? [{...last,size:16,icon:'終',color:'#793814'}] : []),
+  ].filter(marker=>Number.isFinite(marker.x) && Number.isFinite(marker.y));
+  const unique=new Map();
+  for (const marker of markers) unique.set([Math.round(marker.x),Math.round(marker.y),marker.icon].join(':'),marker);
+  const offsets=new Map();
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.font='bold 14px "Yu Gothic", sans-serif';
+  for (const marker of unique.values()) {
+    const key=[Math.round(marker.x/28),Math.round(marker.y/28)].join(':');
+    const offset=offsets.get(key) ?? 0;
+    offsets.set(key,offset+1);
+    const x=Math.min(world.width-18,Math.max(18,marker.x+(offset%3)*24));
+    const y=Math.min(world.height-18,Math.max(18,marker.y-Math.floor(offset/3)*24));
+    if (offset) {
+      ctx.beginPath();
+      ctx.moveTo(marker.x,marker.y);
+      ctx.lineTo(x,y);
+      ctx.lineWidth=1;
+      ctx.strokeStyle='#514430';
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(x,y,marker.size,0,2*Math.PI);
+    ctx.fillStyle=marker.color;
+    ctx.fill();
+    ctx.strokeStyle='#fffaf0';
+    ctx.lineWidth=2;
+    ctx.stroke();
+    ctx.fillStyle='#fffaf0';
+    ctx.fillText(marker.icon,x,y);
+  }
+}
+
+// ui.js
+
+const el = id => document.getElementById(id);
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
+}[char]));
+const pct = value => `${Math.round(value * 100)}%`;
+
+function gameClock(used, day) {
+  const minute = Math.round(day.start + (day.end - day.start) * Math.min(used / day.budget,1));
+  const clock = `${String(Math.floor(minute/60)).padStart(2,'0')}:${String(minute%60).padStart(2,'0')}`;
+  return { clock, phase:day.phases.findLast(([at]) => minute >= at)?.[1] ?? day.phases[0][1] };
+}
+
+function journeySection(day,stats) {
+  const locations=stats.locations.map(id=>places.find(place=>place.id===id)?.name ?? id);
+  const distance=value=>value===null ? '—' : Math.round(value).toLocaleString('ja-JP');
+  const rate=value=>value===null ? '未観測' : pct(value);
+  return `
+    <section class="sheet journey" aria-labelledby="journey-title">
+      <h2 id="journey-title">更暮市での一日</h2>
+      <canvas id="journey-map" role="img" aria-label="更暮市の地図に重ねた、朝・昼・夕方の移動経路"></canvas>
+      <ul class="route-legend">
+        ${day.flow.map((phase,index)=>`<li><span class="route-key route-key-${index}" style="--route-color:${escapeHtml(phase.routeColor)}"></span>${escapeHtml(phase.name)}</li>`).join('')}
+        <li>始・終　出発・終了</li><li>施　主要施設</li><li>発　発見</li><li>話　会話</li>
+      </ul>
+      ${day.trimmedSamples ? '<p class="muted">経路図は保存上限内の座標を表示しています。行動統計は一日分です。</p>' : ''}
+      <dl class="journey-stats">
+        <div><dt>主要施設</dt><dd>${escapeHtml(locations.join('・') || '—')}</dd></div>
+        <div><dt>移動距離</dt><dd>${distance(stats.distance)} <small>マップ単位</small></dd></div>
+        <div><dt>探索範囲</dt><dd>${stats.regions} / ${stats.totalRegions} <small>区画</small></dd></div>
+        <div><dt>発見と調査率</dt><dd>${stats.examined}件 <small>・${rate(stats.investigationRate)}</small></dd></div>
+        <div><dt>会話した人数</dt><dd>${stats.people}人</dd></div>
+        <div><dt>会話のラリー</dt><dd>${stats.rounds}回 <small>・平均 ${stats.averageRounds===null ? '未観測' : stats.averageRounds.toFixed(1)+'回'}</small></dd></div>
+      </dl>
+      <details>
+        <summary>時間帯ごとの行動</summary>
+        <table><thead><tr><th>時間帯</th><th>移動量</th><th>区画</th><th>接近</th><th>発見</th><th>話した人数</th><th>ラリー</th></tr></thead>
+        <tbody>${stats.phases.map(phase=>`<tr><th scope="row">${escapeHtml(phase.name)}</th><td>${distance(phase.distance)}</td>
+          <td>${phase.regions ?? '—'}</td><td>${phase.approached}</td><td>${phase.examined}</td><td>${phase.people}</td><td>${phase.rounds}</td></tr>`).join('')}</tbody></table>
+      </details>
+    </section>`;
+}
+
+function showResults(day, report, settings, replay) {
+  const title = report.animal ? `${report.animal}タイプ` : report.tied > 1 ? '今日の適応傾向' : '今日のAAタイプ';
+  const usedAxes = report.axes.filter(axis => axis.leader);
+  const summary = usedAxes.length ? usedAxes.map(axis => axis.leader.name).join('・') : '今回は方向を示す行動の観測が少なめでした。';
+  const motif = report.animal ? '' : report.referenceAnimals.length
+    ? `<p><strong>参考モチーフ</strong>　${escapeHtml(report.referenceAnimals.join('・'))}<br>
+       <small>登録済みの動物タイプの中で、今回の行動傾向に近い候補です。</small></p>`
+    : '<p class="muted">今回はモチーフ動物の候補を表示できませんでした。</p>';
+  const process = day.timeline.filter(item => item.kind === 'action'
+    && ['inspect','compare','consult','pause','resume'].includes(item.action));
+  const processLines = day.sessions.filter(session => process.some(item => item.session === session.id)).slice(0,4).map(session =>
+    `<li><strong>${escapeHtml(session.title)}</strong>　${process.filter(item => item.session === session.id).slice(0,8)
+      .map(item => escapeHtml(item.label)).join(' → ')}</li>`).join('');
+  const journal = day.timeline.filter(item => ['visit','complete','interrupt'].includes(item.kind))
+    .map(item => `<li><time>${escapeHtml(item.gameTime ?? (day.flow?.[item.phase]?.clock ?? (day.calendar?.start !== undefined ? gameClock(item.clock,day.calendar).clock : '')))}</time><span>${escapeHtml(item.kind==='visit'?`${item.label}を訪れた。`:item.label)}</span></li>`).join('');
+  const uniqueReason = axis => [...new Map(axis.contributions.flatMap(item => item.evidence).map(item => [item.id,item.text])).values()];
+  const compatibleTypes = report.compatibleTypes.slice(0,3).map(({code,similarity,matches}) => {
+    const animal = settings.animals[code];
+    const label = animal ? `${animal}タイプ` : code;
+    const details = [...(animal ? [code] : []),...matches].join(' ・ ');
+    return `<li><strong>${escapeHtml(label)}</strong><span>${pct(similarity)}</span>
+      ${details ? `<small>${escapeHtml(details)}</small>` : ''}</li>`;
+  }).join('');
+  el('results').innerHTML = `
+    <header class="result-hero"><p class="kicker">一日の振り返り</p><h1>${escapeHtml(title)}</h1>
+      <p class="hero-code">${escapeHtml(report.code.replaceAll('-',' ・ '))}</p><p>${escapeHtml(summary)}</p>
+      ${motif}
+      <p class="muted">今日のゲーム内行動から見えた傾向です。${report.tied > 1 ? '「?」は候補が並んだ軸です。' : ''}</p>
+      <button id="replay">もう一日過ごす</button>
+    </header>
+    ${journeySection(day,report.stats)}
+    <div class="result-grid">
+      <article class="sheet report"><h2>行動分析レポート</h2>
+      ${report.axes.map(axis => `<section class="axis"><h3>${axis.id}　${axis.title}</h3><p class="muted">${axis.description}</p>
+        <div class="bars">${axis.components.map(component => `<div><span>${component.name}</span><progress value="${component.share}" max="1"></progress><b>${pct(component.share)}</b></div>`).join('')}</div>
+        ${axis.leader ? `<p>今回の解釈は「${axis.leader.name}」寄りです。</p>` : '<p class="muted">この軸は傾向を絞れませんでした。</p>'}
+        ${axis.observations < settings.analysis.minimumOpportunities ? '<p class="muted">評価に使える観測機会が少ない軸です。</p>' : ''}
+        ${uniqueReason(axis).length ? `<ul>${uniqueReason(axis).map(reason => `<li>${escapeHtml(reason)}</li>`).join('')}</ul>` : ''}
+      </section>`).join('')}
+      ${processLines ? `<section class="axis"><h3>選択までの行動</h3><ul>${processLines}</ul></section>` : ''}
+      </article>
+      <div class="result-side">
+        <article class="sheet"><h2>今日の生活記録</h2><ol class="journal">${journal}</ol>
+        ${day.preferences.length ? `<h3>今日選んだもの</h3><p>${escapeHtml([...new Set(day.preferences.filter(item => ['P03','P04','P05','P06'].includes(item.id)).map(item => item.label))].join(' ・ '))}</p>` : ''}</article>
+        <article class="sheet"><h2>相性のいいタイプ</h2><p class="muted">今回の行動から傾向が見えた軸を使い、AAモデル上の類似度を表示しています。</p>
+          ${compatibleTypes ? `<ul class="matches">${compatibleTypes}</ul>` : '<p>比較できるタイプがありませんでした。</p>'}</article>
+      </div>
+    </div>`;
+  el('play').hidden = true;
+  el('results').hidden = false;
+  drawJourney(el('journey-map'),day,settings);
+  el('replay').addEventListener('click', replay);
+  el('replay').focus();
+  window.scrollTo(0,0);
+}
+
+function inspectReport(day, report, imported) {
+  el('debug-source').textContent = imported ? '読み込んだログ' : '今回のログ';
+  const panel = el('debug-data');
+  const steps = [...panel.querySelectorAll('details')].map(section => section.open);
+  const items = Object.values(report.inputs);
+  const json = value => escapeHtml(JSON.stringify(value,null,2));
+  panel.innerHTML = `
+    <p><strong>${escapeHtml(report.animal ?? report.code)}</strong>　36類型中の同率首位 ${report.tied}件</p>
+    <details><summary>入力値・観測機会・観測回数</summary><table><thead><tr><th>入力</th><th>機会</th><th>回数</th><th>値</th></tr></thead>
+    <tbody>${items.map(item => `<tr><td>${item.id} ${item.label}</td><td>${item.opportunities}</td><td>${item.count}</td>
+      <td>${item.value === null ? '未観測' : Array.isArray(item.value) ? '時系列' : +item.value.toFixed(3)}</td></tr>`).join('')}</tbody></table></details>
+    <details><summary>4軸・10成分と入力の寄与</summary><pre>${json(report.axes.map(axis => ({ axis:axis.id, observations:axis.observations,
+       components:axis.components, contributions:axis.contributions })))}</pre></details>
+    <details><summary>時間帯・行動統計とAA判定の推移</summary><pre>${json({
+      phase:day.flow?.[day.phase]?.name, used:day.used, stats:report.stats, assessments:day.assessments,
+      unresolved:report.axes.filter(axis=>!axis.leader).map(axis=>({id:axis.id,observations:axis.observations,
+        reason:axis.observations ? '首位の成分が同点' : '評価できる観測機会なし'})),
+    })}</pre></details>
+    <details><summary>36類型の適合度</summary><pre>${json(report.combinations)}</pre></details>
+    <details><summary>AAタイプとの類似度</summary><pre>${json(report.compatibleTypes)}</pre></details>
+    ${day.selections ? '<details><summary>連続イベントの選定</summary><pre>'+json(day.selections)+'</pre></details>' : ''}
+    <details><summary>生ログ・経路・イベント履歴</summary><pre>${json(day)}</pre></details>`;
+  [...panel.querySelectorAll('details')].forEach((section,index) => { section.open = steps[index] ?? index === 0; });
+}
+
+// debug.js
+
+const settingsKey = 'stigma-prototype-settings-v2';
+
+function requireValue(condition,message) {
+  if (!condition) throw new Error(message);
+}
+
+function finite(value,min,max) {
+  return Number.isFinite(value) && value >= min && value <= max;
+}
+
+function validateSettings(candidate, defaults) {
+  requireValue(finite(candidate.speed,30,900) && finite(candidate.regionSize,60,480) && finite(candidate.reach,28,90),'移動速度、区画サイズ、調べる距離を確認してください。');
+  const { movement, flow, analysis, animals, compatibilityProfiles } = candidate;
+  requireValue(finite(movement.sampleDistance,1,200) && finite(movement.sampleMs,25,3000)
+    && Number.isInteger(movement.maxSamples) && finite(movement.maxSamples,16,20000),
+    '経路の記録距離、記録間隔、保持点数を確認してください。');
+  requireValue(finite(flow.npcReach,16,80) && finite(flow.discoveryMinMs,0,5000)
+    && typeof flow.redisplayDiscoveries==='boolean' && [1,2,3].includes(flow.maxRallies),
+    '探索・NPCの距離、表示時間、会話の上限を確認してください。');
+  requireValue(finite(flow.optionalReach,16,80) && finite(flow.fadeMs,0,1500)
+    && finite(flow.rainChance,0,1) && finite(flow.axisGap,0,1) && finite(flow.repeatPenalty,0,20) && finite(flow.similarPenalty,0,20)
+    && flow.phases.length===3 && flow.phases.every((phase,index)=>
+      phase.name===defaults.flow.phases[index].name && /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(phase.clock)
+      && (!index || phase.clock>flow.phases[index-1].clock) && [1,2,3].includes(phase.stimulus)
+      && /^#[0-9a-f]{6}$/i.test(phase.routeColor) && /^#[0-9a-f]{6}$/i.test(phase.tint.color) && finite(phase.tint.opacity,0,0.8)
+      && finite(phase.tint.brightness,0.5,1.5) && finite(phase.tint.saturation,0.4,1.8)),
+    '時間帯、探索範囲、色調、イベント選定の設定を確認してください。');
+  const ids = new Set(axes.flatMap(axis=>axis.components.map(component=>component.id)));
+  const codeValid = code => typeof code === 'string' && /^A[123]-N[123]-S[12]-E[12]$/.test(code);
+  requireValue(finite(analysis.optionalContributionCap,0,1) && finite(analysis.prior,-10,10) && finite(analysis.temperature,0.2,10)
+    && finite(analysis.fitPower,0.2,4) && finite(analysis.minimumOpportunities,1,80), '評価の初期値・正規化設定を確認してください。');
+  requireValue(Object.entries(analysis.componentPriors ?? {}).every(([id,value]) => ids.has(id) && finite(value,-10,10)), '成分別の初期値を確認してください。');
+  requireValue(Object.values(analysis.connections).every(rule => typeof rule.enabled === 'boolean'
+    && Object.entries(rule.targets).every(([id, weight]) => ids.has(id) && finite(weight,-10,10))), '評価の接続先・重みを確認してください。');
+  requireValue(Object.entries(animals).every(([code,name]) => codeValid(code) && typeof name === 'string'), '動物対応のAAコードを確認してください。');
+  requireValue(Array.isArray(compatibilityProfiles) && compatibilityProfiles.every(({code,profile}) =>
+    codeValid(code) && Array.isArray(profile) && profile.length === 10 && profile.every(value => finite(value,0,1))
+    && [[0,3],[3,6],[6,8],[8,10]].every(([start,end]) =>
+      Math.abs(profile.slice(start,end).reduce((sum,value)=>sum+value,0)-1) < 0.01)),
+    '相性比較用タイプの特徴量は10成分で、各軸の合計を1にしてください。');
+}
+
+function upgradeSettings(candidate,defaults) {
+  const { npcs, compatibilityProfiles = npcs, ...settings } = candidate;
+  const savedPhases=candidate.flow?.phases;
+  return {...settings,
+    compatibilityProfiles:Array.isArray(compatibilityProfiles)
+      ? compatibilityProfiles.map(({code,profile})=>({code,profile})) : compatibilityProfiles,
+    movement:{...defaults.movement,...candidate.movement},
+    flow:{...defaults.flow,...candidate.flow,
+      phases:Array.isArray(savedPhases) ? savedPhases.map((phase,index)=>({...defaults.flow.phases[index],...phase})) : savedPhases},
+    analysis:{...defaults.analysis,...candidate.analysis}};
+}
+
+function readSettings(defaults) {
+  try {
+    const serialized=localStorage.getItem(settingsKey);
+    if (serialized) {
+      const parsed=upgradeSettings(JSON.parse(serialized),defaults);
+      validateSettings(parsed,defaults);
+      return parsed;
+    }
+  } catch { /* Use the bundled defaults when storage is unavailable or stale. */ }
+  return structuredClone(defaults);
+}
+
+function download(name,value) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{ type:'application/json' }));
+  const link = document.createElement('a');
+  link.href=url;
+  link.download=name;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function setupDebug(defaults,getDay,getSettings,setSettings,onOpen) {
+  let imported = null;
+  const dialog=el('debug');
+  const input=el('config-edit');
+  const message=text=>{ el('debug-message').textContent=text; };
+  const render=()=>{
+    const log=imported ?? getDay();
+    inspectReport(log,analyze(log,getSettings()),Boolean(imported));
+  };
+  function apply(candidate) {
+    const next=upgradeSettings(candidate,defaults);
+    validateSettings(next,defaults);
+    setSettings(next);
+    input.value=JSON.stringify(next,null,2);
+    let storageMessage='このブラウザに保存しました。';
+    try { localStorage.setItem(settingsKey,JSON.stringify(next)); }
+    catch { storageMessage='設定JSONを保存して次回読み込めます。'; }
+    render();
+    message(`同じログで再計算しました。時間帯・区画サイズ・経路記録・探索表示の有効時間は次の日から反映されます。${storageMessage}`);
+  }
+  async function loadFile(id,handle) {
+    const control=el(id);
+    try {
+      if (control.files[0]) handle(JSON.parse(await control.files[0].text()));
+    } catch (error) { message(`読み込めませんでした。 ${error.message}`); }
+    finally { control.value=''; }
+  }
+
+  el('open-debug').addEventListener('click',()=>{
+    onOpen();
+    input.value=JSON.stringify(getSettings(),null,2);
+    message('');
+    render();
+    dialog.showModal();
+  });
+  el('close-debug').addEventListener('click',()=>dialog.close());
+  el('apply-config').addEventListener('click',()=>{
+    try { apply(JSON.parse(input.value)); }
+    catch (error) { message(`設定を適用できませんでした。 ${error.message}`); }
+  });
+  el('reset-config').addEventListener('click',()=>apply(structuredClone(defaults)));
+  el('save-log').addEventListener('click',()=>download('STIGMA-play-log.json',imported ?? getDay()));
+  el('save-config').addEventListener('click',()=>download('STIGMA-settings.json',getSettings()));
+  el('use-current').addEventListener('click',()=>{ imported=null; render(); message('今回のログを表示しています。'); });
+  el('load-config').addEventListener('change',()=>loadFile('load-config',apply));
+  el('load-log').addEventListener('change',()=>loadFile('load-log',candidate=>{
+    requireValue([1,2,3].includes(candidate.version) && Array.isArray(candidate.route) && candidate.route.length > 0
+      && Array.isArray(candidate.timeline) && Array.isArray(candidate.sessions) && Array.isArray(candidate.preferences)
+      && Array.isArray(candidate.visits) && finite(candidate.spatial?.regionSize,1,960)
+      && finite(candidate.spatial?.totalRegions,1,1000) && Number.isFinite(candidate.distance),'STIGMAで保存したログを選んでください。');
+    const report=analyze(candidate,getSettings());
+    imported=candidate;
+    inspectReport(imported,report,true);
+    message('保存したログを読み込み、現在の設定で再計算しました。');
+  }));
+}
+
+// main.js
+
+let settings = readSettings(config);
+let day, point, currentPlace, active, ended, frameTime, episode, fadeAt;
+let discovered, greeted, trackingDiscoveries, offeredNpcs;
+const held = new Set();
+let pending = new Map();
+const keys = new Set();
+const eventDialog = el('event');
+const canvas = el('map');
+const ctx = canvas.getContext('2d');
+const movement = { w:[0,-1], a:[-1,0], s:[0,1], d:[1,0], arrowup:[0,-1], arrowleft:[-1,0], arrowdown:[0,1], arrowright:[1,0] };
+const mode = { adopt:'提案に沿って変えた。', keep:'提案を聞いて、最初の選択を維持した。' };
+const streetPersonLabel = '街の人';
+
+function resetDay() {
+  point = { ...world.start };
+  currentPlace = findPlace(point);
+  active = null;
+  ended = false;
+  episode = null;
+  fadeAt = null;
+  discovered = new Set();
+  greeted = new Set();
+  offeredNpcs = new Set();
+  trackingDiscoveries = new Map();
+  pending = new Map();
+  keys.clear();
+  day = newDay(point,settings.regionSize,Math.ceil(world.width/settings.regionSize)*Math.ceil(world.height/settings.regionSize),structuredClone(settings.movement));
+  day.discoveryMinMs = settings.flow.discoveryMinMs;
+  day.used = 0;
+  day.flow = structuredClone(settings.flow.phases);
+  day.phase = 0;
+  day.calendar = { budget:day.flow.length * beatsPerPhase };
+  el('prompt').dataset.state = '';
+  recordVisit(day,currentPlace,point);
+  el('results').hidden = true;
+  el('results').replaceChildren();
+  el('play').hidden = false;
+  updateHud();
+  el('prompt').querySelector('button')?.focus();
+}
+
+function currentPhase() {
+  return day.flow[day.phase];
+}
+
+function nearbyDiscoveries() {
+  return discoveries.filter(target=>Math.hypot(point.x-target.x,point.y-target.y)<=settings.flow.optionalReach
+    && (!discovered.has(target.id) || settings.flow.redisplayDiscoveries));
+}
+
+function available(discoveryTargets = nearbyDiscoveries()) {
+  const nearby = [
+    ...places.filter(place=>!place.hidden).map(place=>({ ...place, type:'main', place })),
+    ...discoveryTargets.map(target=>({ ...target, type:'discovery' })),
+    ...streetPeople.map(person=>({
+      ...person,type:'npc',inviting:!greeted.has(person.id) && person.invitePhases.includes(day.phase),
+    })),
+  ].map(target=>({ ...target, distance:Math.hypot(point.x-target.x,point.y-target.y) }))
+    .filter(target=>target.distance <= (target.type==='main' ? settings.reach
+      : target.type==='npc' ? settings.flow.npcReach : settings.flow.optionalReach));
+  return nearby.sort((a,b)=>a.distance-b.distance)[0];
+}
+
+function observeNearby(discoveryTargets,next) {
+  trackDiscovery(day,trackingDiscoveries,discoveryTargets.filter(target=>!discovered.has(target.id)),
+    next?.type==='discovery' && !discovered.has(next.id) ? next : null,point,day.walkMs);
+  const key=next?.id+':'+(next?.inviting ? 'npc' : 'player');
+  if (next?.type==='npc' && !offeredNpcs.has(key)) {
+    offeredNpcs.add(key);
+    record(day,'offer',{target:next.id,type:'npc',label:streetPersonLabel,origin:next.inviting ? 'npc' : 'player',x:point.x,y:point.y});
+  }
+}
+
+function updateHud() {
+  const discoveryTargets=nearbyDiscoveries();
+  const phase = currentPhase();
+  el('clock').textContent = phase.clock;
+  el('phase').textContent = phase.name;
+  el('day-progress').value = day.used;
+  el('day-progress').max = day.calendar.budget;
+  el('where').textContent = currentPlace?.name ?? '通り';
+  const next = available(discoveryTargets);
+  if (!ended) observeNearby(discoveryTargets,next);
+  const label = next?.type === 'discovery' ? '調べる' : next?.type === 'npc' ? (next.inviting ? '声かけに応じる' : '街の人と話す')
+    : next ? next.place.name + 'で過ごす' : '施設に近づいて過ごし方を選ぶ';
+  const prompt = el('prompt');
+  const key = next ? next.id+':'+label : 'walk';
+  if (prompt.dataset.state === key) return;
+  prompt.dataset.state = key;
+  prompt.replaceChildren();
+  if (!next) { prompt.textContent = label; return; }
+  const button = document.createElement('button');
+  button.className = 'map-action';
+  button.innerHTML = `<kbd>E</kbd> ${escapeHtml(label)}`;
+  button.addEventListener('click',interact);
+  prompt.append(button);
+}
+
+function movePlayer(dt) {
+  let dx=0,dy=0;
+  for (const [name,[x,y]] of Object.entries(movement)) {
+    if (keys.has(name)) { dx+=x; dy+=y; }
+  }
+  dx = Math.sign(dx);
+  dy = Math.sign(dy);
+  const length=Math.hypot(dx,dy);
+  if (!length) return;
+  const distance = settings.speed * dt / length;
+  const before = { ...point };
+  const steps = Math.max(1,Math.ceil(distance / 6));
+  for (let step=0;step<steps;step++) {
+    const x = point.x + dx*distance/steps;
+    const y = point.y + dy*distance/steps;
+    const previous = {...point};
+    if (canStand(x,point.y)) point.x=x;
+    if (canStand(point.x,y)) point.y=y;
+    recordMovement(day,previous,point);
+  }
+  if (point.x === before.x && point.y === before.y) return;
+  const place = findPlace(point);
+  if (place && place !== currentPlace) recordVisit(day,place,point);
+  currentPlace = place;
+  return true;
+}
+
+function tick(time) {
+  const dt = Math.min((time-(frameTime ?? time))/1000,.035);
+  frameTime = time;
+  if (!ended && !active && !el('debug').open) {
+    day.walkMs+=dt*1000;
+    if (movePlayer(dt)) updateHud();
+  }
+  if (!ended) {
+    const tint = currentPhase().tint;
+    const previous = day.flow[day.phase-1]?.tint;
+    const duration = settings.flow.fadeMs;
+    const mix = fadeAt === null || !duration ? 1 : Math.min(1,(time-fadeAt)/duration);
+    drawWorld(ctx,point,time,tint,available(),streetPeople,previous,mix);
+  }
+  requestAnimationFrame(tick);
+}
+
+function closeEvent() {
+  active = null;
+  eventDialog.close();
+  keys.clear();
+  updateHud();
+}
+
+function interact() {
+  if (active || ended || el('debug').open) return;
+  const next = available();
+  if (!next) return;
+  if (next.type === 'discovery') { openDiscovery(next); return; }
+  if (next.type === 'npc') { openNpc(next); return; }
+  const place = next.place;
+  active = { menu:true, place };
+  keys.clear();
+  eventDialog.showModal();
+  renderEvent(place.name,'この時間帯をここで過ごす？',[
+    [pending.has(place.id) ? '前の検討を再開する' : events[place.id].title,()=>openEpisode(place,place.id)],
+    ['この場所でひと息つく',()=>openEpisode(place,'common')],
+    ['外に戻る',closeEvent,'quiet'],
+  ]);
+}
+
+function openEpisode(place,id) {
+  episode = {place,step:0,prior:null};
+  record(day,'main-location',{place:place.id,label:place.name,x:point.x,y:point.y});
+  startEvent(id,place);
+}
+
+function renderEvent(title, description, actions, extra = '') {
+  const body = el('event-body');
+  body.innerHTML = `<h2 id="event-title">${escapeHtml(title)}</h2><p>${escapeHtml(description)}</p>${extra}<div class="event-actions"></div>`;
+  if (episode) {
+    const progress=document.createElement('p');
+    progress.className='scene-progress';
+    progress.textContent=currentPhase().name+' · '+(episode.step+1)+' / '+beatsPerPhase;
+    body.prepend(progress);
+  }
+  const menu = body.querySelector('.event-actions');
+  for (const [label,run,style] of actions) {
+    const button = document.createElement('button');
+    button.textContent = label;
+    if (style) button.className = style;
+    button.addEventListener('click',run);
+    menu.append(button);
+  }
+  body.setAttribute('aria-label',title);
+  menu.querySelector('button')?.focus({ preventScroll:true });
+}
+
+function note(action,label,extra = {}) {
+  return record(day,'action',{ event:active.id,session:active.session.id,place:active.place?.id ?? null,action,label,...extra });
+}
+
+function startEvent(id, place) {
+  const resumed = pending.get(id);
+  if (resumed) pending.delete(id);
+  const definition=events[id];
+  const session = {
+    id:day.sessions.length + 1, event:id, trigger:definition.trigger, place:place.id,
+    title:definition.title, start:day.used, category:definition.category,
+    type:'main', phase:day.phase, step:episode.step, group:'opening',
+  };
+  day.sessions.push(session);
+  active = { selected:null, inspected:new Set(), consulted:false, suggested:null,
+    initial:null, moves:0, leaves:[false,false,false], ...resumed, id,place,session };
+  record(day,'trigger',{ event:id, trigger:definition.trigger, place:session.place, session:session.id,
+    label:definition.title, format:definition.format, type:'main' });
+  if (resumed) {
+    note('resume','前の時間帯から、商品の検討を再開した。',
+      { measurements:{m39:1}, context:{ previousSession:resumed.session.id } });
+  }
+  renderEvent(definition.title,definition.text,[['行動を選ぶ',presentEvent]]);
+}
+
+function presentEvent() {
+  const definition=events[active.id];
+  if (definition.format === 'shop') { presentShop(); return; }
+  if (definition.format === 'direct') { presentPark(); return; }
+  renderEvent(definition.title,definition.text,definition.choices.map(([button,label,metric,category],index) => [
+    button, () => {
+      const measures={};
+      if (active.id === 'plaza') measures.m20=Number(metric==='m20');
+      note('choice',label,{ measurements:measures });
+      complete(label,category ?? definition.category,index);
+    },
+  ]));
+}
+
+function presentShop() {
+  const definition = events[active.id];
+  const selected = definition.goods[active.selected];
+  const suggestion = active.consulted ? definition.goods[active.suggested] : null;
+  const goods = definition.goods.map(([name,kind],index) =>
+    `<button type="button" class="good" data-product="${index}" aria-pressed="${index===active.selected}">
+      <span class="product-mark product-${escapeHtml(active.id)} swatch-${index}" aria-hidden="true"></span>
+      <strong>${escapeHtml(name)}</strong><small>${escapeHtml(kind)}</small></button>`).join('');
+  const detail = active.detail !== undefined ? `<p class="event-note">${escapeHtml(definition.goods[active.detail][2])}</p>` : '';
+  const proposal = suggestion ? `<p class="event-note">店員の候補は「${escapeHtml(suggestion[0])}」です。</p>` : '';
+  const actions = [];
+  if (selected) {
+    actions.push([active.id === 'cafe' ? '注文する' : '購入する', buy]);
+    actions.push(['詳細を見る', () => {
+      const again = active.inspected.has(active.selected);
+      active.inspected.add(active.selected);
+      active.detail = active.selected;
+      note('inspect',again?'詳細をもう一度確認した。':'商品の詳細を確認した。',{ product:active.selected, repeated:again });
+      if (again) active.rechecked = true;
+      presentShop();
+      el('event-body').querySelectorAll('.event-actions button')[1].focus();
+    },'quiet']);
+  }
+  if (!active.consulted) actions.push(['店員に相談する',()=>{
+    active.consulted = true;
+    active.initial = active.selected;
+    // Offer a different choice when the player has already selected something.
+    active.suggested = active.selected === null ? 0 : (active.selected + 1) % definition.goods.length;
+    note('consult','店員に相談し、提案を聞いた。',{ context:{ prior:active.initial, suggested:active.suggested } });
+    presentShop();
+  },'quiet']);
+  actions.push(['購入せずに外へ出る',pauseShop,'quiet']);
+  renderEvent(definition.title,definition.text,actions,`<div class="goods">${goods}</div>${detail}${proposal}`);
+  for (const button of el('event-body').querySelectorAll('[data-product]')) {
+    button.addEventListener('click',()=>{
+      const index=Number(button.dataset.product);
+      const previous=active.selected;
+      active.selected=index;
+      active.detail=undefined;
+      const comparing = previous !== null && previous !== index;
+      note(comparing?'compare':'select',comparing?'別の商品も手に取った。':'商品を手に取った。',{ product:index,previous });
+      presentShop();
+      el('event-body').querySelector(`[data-product="${index}"]`).focus();
+    });
+  }
+  if (!selected) el('event-body').querySelector('[data-product]').focus();
+}
+
+function shopMeasures(interrupted) {
+  const data = { m17:Number(active.consulted),m35:Number(active.consulted),m38:Number(interrupted) };
+  if (active.selected !== null || active.inspected.size) data.m32 = Math.min(active.inspected.size,2)/2;
+  if (active.inspected.size) data.m33 = Number(Boolean(active.rechecked));
+  const observedProposal = !interrupted && active.initial !== null && active.suggested !== null;
+  if (observedProposal) {
+    data.m15 = Number(active.selected === active.initial);
+    data.m16 = Number(active.selected === active.suggested);
+  }
+  return data;
+}
+
+function buy() {
+  const [name,kind] = events[active.id].goods[active.selected];
+  const measurements = shopMeasures(false);
+  const evidence = measurements.m16 ? mode.adopt : measurements.m15 ? mode.keep : '店頭で選択を確定した。';
+  note('decision',evidence,{ measurements,evidence,context:{ prior:active.initial,suggested:active.suggested,final:active.selected } });
+  const save = (id,label) => day.preferences.push({ id,label,session:active.session.id,clock:day.used });
+  if (active.id === 'clothes') { save('P01',kind); save('P02','無地'); }
+  if (active.id === 'book') save('P05',kind);
+  if (active.id === 'cafe') save(kind === '食事' ? 'P03' : 'P04',name);
+  else save('P06',name);
+  const details = events[active.id].goods[active.selected][2];
+  complete(name + 'を' + (active.id === 'cafe'?'注文した。':'購入した。') + details,events[active.id].category,0);
+}
+
+function pauseShop() {
+  note('pause','今回は購入せず、商品の検討を中断した。',{ measurements:shopMeasures(true) });
+  record(day,'interrupt',{ event:active.id,session:active.session.id,place:active.place.id, label:active.place.name+'で購入を見送った。' });
+  pending.set(active.id,active);
+  complete('品物を棚に戻した。店員は「またいつでもどうぞ」と声をかけた。',events[active.id].category,1,'switch');
+}
+
+function presentPark() {
+  const extra = `<div class="leaves">${active.leaves.map((swept,index) => `<button aria-label="落ち葉 ${index+1}" data-leaf="${index}" ${swept?'disabled':''}>${swept?'·':'◆'}</button>`).join('')}</div>`;
+  renderEvent(events.park.title,events.park.text,[
+    ['公園で過ごし終える',()=>complete(active.moves ? `ベンチのそばで落ち葉を${active.moves}枚動かした。` : '公園のベンチのそばで過ごした。',events.park.category,0)],
+  ],extra);
+  for (const button of el('event-body').querySelectorAll('[data-leaf]')) button.addEventListener('click',()=>{
+    active.leaves[Number(button.dataset.leaf)] = true;
+    active.moves++;
+    note('leaf','落ち葉を動かした。');
+    presentPark();
+    el('event-body').querySelector('[data-leaf]:enabled')?.focus();
+  });
+}
+
+function complete(label,category,choice,outcome = 'stay') {
+  const { id,place,session } = active;
+  renderEvent('そのあと',label,[[episode.step === beatsPerPhase-1 ? 'この時間帯を終える' : '続きを見る',()=>{
+    record(day,'complete',{ event:id, session:session.id, trigger:session.trigger, type:'main', place:place.id,
+      location:place.name, category,activity:id+':'+choice,label });
+    episode.prior = { event:id, outcome, choice };
+    day.used++;
+    episode.step++;
+    const report=analyze(day,settings);
+    day.assessments.push({phase:day.phase,used:day.used,code:report.code,
+      axes:report.axes.map(axis=>({id:axis.id,observations:axis.observations,
+        leader:axis.leader?.id ?? null,components:axis.components.map(component=>({id:component.id,share:component.share}))}))});
+    if (episode.step < beatsPerPhase) { openContinuation(category,report); return; }
+    episode = null;
+    for (const id of trackingDiscoveries.keys()) finishDiscoveryApproach(day,trackingDiscoveries,id,point,day.walkMs,'phase-end');
+    markPhaseBoundary(day,'end',point);
+    if (day.used >= day.calendar.budget) {
+      ended = true;
+      closeEvent();
+      showResults(day,analyze(day,settings),settings,resetDay);
+      return;
+    }
+    day.phase++;
+    markPhaseBoundary(day,'start',point);
+    fadeAt = frameTime;
+    closeEvent();
+  }]]);
+}
+
+function openContinuation(category,report) {
+  const {place,step,prior} = episode;
+  const candidates = continuationEvents(place.id,currentPhase(),prior);
+  const { selected, ranked } = chooseContinuation({ candidates, day, phaseIndex:day.phase,
+    place:place.id, step, prior, report, settings });
+  day.selections.push({ phase:day.phase,step,place:place.id,prior,selected:selected.id,ranked });
+  const session = { id:day.sessions.length+1,event:selected.id,trigger:selected.trigger ?? 'place',place:place.id,
+    title:selected.title,start:day.used,category,type:'main',phase:day.phase,step,group:selected.group };
+  day.sessions.push(session);
+  active = { id:selected.id,place,session };
+  record(day,'trigger',{ event:selected.id,session:session.id,trigger:session.trigger,place:place.id,
+    type:'main',label:selected.title,context:{ previousEvent:prior.event,previousChoice:prior.choice,stimulus:selected.stimulus } });
+  renderEvent(selected.title,selected.text,[['行動を選ぶ',()=>{
+    renderEvent(selected.title,selected.text,selected.choices.map((choice,index)=>[choice.label,()=>{
+      note('choice',choice.reaction,{ measurements:choice.measurements,stimulus:selected.stimulus,
+        context:{ selection:choice.label,outcome:choice.outcome,previousEvent:prior.event } });
+      complete(choice.reaction,category,index,choice.outcome);
+    }]));
+  }]]);
+}
+
+function openOptional(target,type,origin = 'player') {
+  const session = { id:day.sessions.length+1,event:target.id,trigger:'place',place:currentPlace?.id ?? null,
+    title:type==='npc' ? streetPersonLabel : target.title,start:day.used,category:type==='npc' ? '交流' : '発見',type,phase:day.phase,origin,x:point.x,y:point.y };
+  day.sessions.push(session);
+  active = { optional:true,id:target.id,place:currentPlace,session };
+  keys.clear();
+  eventDialog.showModal();
+  record(day,'trigger',{ event:target.id,session:session.id,trigger:'place',type,place:session.place,label:session.title,origin,x:point.x,y:point.y });
+}
+
+function optionalResult(label) {
+  const {id,place,session}=active;
+  record(day,'complete',{ event:id,session:session.id,trigger:'place',type:session.type,place:place?.id ?? null,
+    location:place?.name ?? '通り',category:session.category,activity:id,label });
+  closeEvent();
+}
+
+function openDiscovery(target) {
+  if (discovered.has(target.id)) {
+    active={optional:true};
+    keys.clear();
+    eventDialog.showModal();
+    renderEvent(target.title,target.text,[['歩き続ける',closeEvent]]);
+    return;
+  }
+  finishDiscoveryApproach(day,trackingDiscoveries,target.id,point,day.walkMs,'investigated');
+  openOptional(target,'discovery');
+  discovered.add(target.id);
+  record(day,'stop',{ target:target.id,type:'discovery',place:currentPlace?.id ?? null,label:target.text,discoveryType:target.discoveryType,x:target.x,y:target.y });
+  if (!target.legacy) {
+    renderEvent(target.title,target.text,[['歩き続ける',()=>optionalResult(target.text)]]);
+    return;
+  }
+  renderEvent(target.title,target.text,[['地図を読む',()=>{
+    const definition=events[target.legacy];
+    renderEvent(definition.title,definition.text,definition.choices.map(([label,reaction,metric])=>[label,()=>{
+      note('choice',reaction,{ measurements:{m23:Number(metric==='m23'),m24:Number(metric==='m24')} });
+      renderEvent('地図の記録',reaction,[['歩き続ける',()=>optionalResult(reaction)]]);
+    }]));
+  }]]);
+}
+
+function openNpc(person) {
+  const repeat=greeted.has(person.id);
+  const origin=person.inviting ? 'npc' : 'player';
+  openOptional(person,'npc',origin);
+  note('greet',origin==='npc' ? '街の人の声かけに応じた。' : '街の人に話しかけた。',
+    {target:person.id,origin,repeat,x:person.x,y:person.y});
+  if (repeat) {
+    renderEvent(streetPersonLabel,'軽く会釈を交わした。',[['街へ戻る',()=>optionalResult('街の人とすれ違った。')]]);
+    return;
+  }
+  greeted.add(person.id);
+  presentNpcRound(person,0,origin==='npc' ? person.invite : person.rallies[0].opener);
+}
+
+function presentNpcRound(person,index,statement) {
+  const round=person.rallies[index];
+  const hasNext=index+1<Math.min(person.rallies.length,settings.flow.maxRallies);
+  const reply=(extended,label,reaction)=>{
+    const continues=extended && hasNext;
+    renderEvent(streetPersonLabel,reaction,[[continues ? '返事をする' : '街へ戻る',()=>{
+      note('npc-reply',label,{target:person.id,topic:person.id+':'+index,round:index+1,
+        extended,curious:round.curious,reply:label,reaction,origin:active.session.origin});
+      if (continues) presentNpcRound(person,index+1,reaction);
+      else optionalResult('街の人と話した。'+reaction);
+    }]]);
+  };
+  renderEvent(streetPersonLabel,statement,[
+    [round.topic,()=>reply(true,round.topic,!hasNext && index+1<person.rallies.length ? round.follow+' それでは、また。' : round.follow)],
+    ['そうなんですね。では、また。',()=>reply(false,'そうなんですね。では、また。',round.leave)],
+  ]);
+}
+
+function selectEventButton(dx,dy) {
+  const options = [...eventDialog.querySelectorAll('button:not(:disabled)')];
+  if (!options.length) return;
+  const focus = options.indexOf(document.activeElement);
+  if (dx===0 && dy===0) { options[Math.max(0,focus)].click(); return; }
+  const next = (Math.max(0,focus)+(dx || dy)+options.length)%options.length;
+  options[next].focus({preventScroll:true});
+}
+
+window.addEventListener('keydown',event=>{
+  const name=event.key.toLowerCase();
+  if (el('debug').open || event.ctrlKey || event.metaKey || event.altKey) return;
+  const vector=movement[name];
+  if (!vector && name!=='e') return;
+  if (ended) {
+    if (name==='e' && !event.repeat && !held.has(name)) {
+      event.preventDefault();
+      held.add(name);
+      el('replay').click();
+    }
+    return;
+  }
+  event.preventDefault();
+  if (event.repeat || held.has(name)) return;
+  held.add(name);
+  if (active) { selectEventButton(...(vector ?? [0,0])); return; }
+  if (name==='e') interact();
+  else keys.add(name);
+});
+window.addEventListener('keyup',event=>{
+  const name=event.key.toLowerCase();
+  held.delete(name);
+  keys.delete(name);
+});
+window.addEventListener('blur',()=>{ keys.clear(); held.clear(); });
+eventDialog.addEventListener('pointerover',event=>{
+  event.target.closest('button:not(:disabled)')?.focus({preventScroll:true});
+});
+eventDialog.addEventListener('cancel',event=>{
+  event.preventDefault();
+  if (active?.menu) closeEvent();
+});
+
+setupDebug(config,()=>day,()=>settings,(next)=>{
+  settings=next;
+  if (ended) showResults(day,analyze(day,settings),settings,resetDay);
+},()=>keys.clear());
+resetDay();
+requestAnimationFrame(tick);
+</script>
 </body>
 </html>
